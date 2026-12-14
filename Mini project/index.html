@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d17">
+<meta name="description" content="Smart Junction — an educational ESP32 adaptive traffic controller simulator and proposed hardware design.">
+<title>Smart Junction | Adaptive Traffic Systems</title>
+<style>
+:root{--bg:#080d17;--panel:#111d2e;--line:#263a55;--text:#edf4ff;--muted:#9aabc3;--cyan:#58e1e8;--blue:#82aaff;--green:#42e0a2;--max:1280px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{margin:0;min-width:980px;background:radial-gradient(ellipse at 78% 0%,#1a3452 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.65 "Segoe UI",Arial,sans-serif}
+a{color:inherit;text-decoration:none}.wrap{width:min(var(--max),calc(100% - 76px));margin:auto}
+header{height:74px;position:sticky;top:0;z-index:10;background:#080d17eF;backdrop-filter:blur(16px);border-bottom:1px solid #26364b}
+.nav{height:100%;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.4px}.mark{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#07121b;font-size:21px}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:1.7px}
+nav{display:flex;gap:25px;color:#bdcbe0;font-size:13px}nav a:hover{color:var(--cyan)}
+.btn{display:inline-flex;padding:12px 18px;border-radius:9px;font-size:13px;font-weight:750;transition:.2s}
+.primary{background:linear-gradient(110deg,var(--cyan),#8eb7ff);color:#07121b}.secondary{border:1px solid #3a506c;background:#ffffff08}.btn:hover{transform:translateY(-2px)}
+.hero{padding:92px 0 80px;display:grid;grid-template-columns:1.04fr .96fr;gap:54px;align-items:center}
+.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase}
+h1{font-size:clamp(48px,5.3vw,74px);line-height:1.04;letter-spacing:-3px;margin:18px 0 20px}
+h1 span{background:linear-gradient(100deg,var(--cyan),#91b2ff);background-clip:text;color:transparent}
+.lead{max-width:600px;color:#adbed3;font-size:17px;line-height:1.8}.actions{display:flex;gap:12px;margin-top:30px}.subnote{color:#778aa4;font-size:12px;margin-top:20px}
+.hero-art{height:420px;border:1px solid #2b405d;border-radius:23px;background:linear-gradient(145deg,#172940,#0b1422);position:relative;overflow:hidden;padding:24px;box-shadow:0 28px 80px #0006}
+.art-head{display:flex;justify-content:space-between;color:#9fb2ca;font-size:10px;letter-spacing:1.5px}.status{color:var(--green);font-weight:800}
+.junction{position:relative;width:350px;height:300px;margin:27px auto}.rv{position:absolute;left:120px;top:0;width:110px;height:300px;background:#293747}.rh{position:absolute;left:0;top:95px;width:350px;height:110px;background:#293747}
+.cv{position:absolute;left:174px;top:0;height:300px;border-left:2px dashed #9eacbf88}.ch{position:absolute;left:0;top:149px;width:350px;border-top:2px dashed #9eacbf88}
+.sig{position:absolute;width:13px;height:34px;border:1px solid #64758a;border-radius:8px;background:#0b111b;display:flex;flex-direction:column;gap:3px;padding:3px}.sig i{height:5px;width:5px;border-radius:50%;background:#344456}.sig i:first-child{background:#ff5b66;box-shadow:0 0 9px #ff5b66}
+.sn{left:105px;top:54px}.ss{right:105px;bottom:54px;transform:rotate(180deg)}.se{right:68px;top:74px;transform:rotate(90deg)}.sw{left:68px;bottom:74px;transform:rotate(-90deg)}
+.car{position:absolute;width:18px;height:30px;border-radius:5px;background:linear-gradient(#70e3e8,#3286ae);box-shadow:0 0 14px #58e1e855}.c1{left:145px;top:28px}.c2{left:190px;bottom:23px;background:linear-gradient(#ffd08b,#c47a43)}.c3{left:34px;top:114px;transform:rotate(90deg)}.c4{right:34px;top:158px;transform:rotate(90deg)}
+.art-foot{position:absolute;bottom:18px;left:24px;color:#7e91ab;font-size:10px;letter-spacing:1.5px}
+section.block{padding:78px 0;border-top:1px solid #ffffff12}.head{display:flex;justify-content:space-between;align-items:end;gap:36px;margin-bottom:30px}
+h2{font-size:37px;line-height:1.14;letter-spacing:-1px;margin:9px 0 0}.head p{max-width:520px;color:var(--muted);margin:0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{padding:24px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#14243a,#0e1929)}
+.ico{width:42px;height:42px;border-radius:11px;background:#1b354b;color:var(--cyan);display:grid;place-items:center;font-size:20px;margin-bottom:17px}
+.card h3{font-size:17px;margin:0 0 8px}.card p{font-size:13px;color:var(--muted);margin:0}.tag{display:inline-block;margin-top:15px;color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.sim{border:1px solid #2a405e;border-radius:16px;overflow:hidden;background:#0d1726}.simtop,.simfoot{padding:15px 20px;display:flex;justify-content:space-between;align-items:center}.simtop{border-bottom:1px solid var(--line)}.simtop span,.simfoot span{font-size:12px;color:var(--muted)}
+.simframe{height:790px}.simframe iframe{width:100%;height:100%;border:0;background:#0e1a1c}.simfoot{border-top:1px solid var(--line)}.simfoot a{color:var(--cyan);font-size:12px;font-weight:700}
+.arch{display:grid;grid-template-columns:1fr 1fr;gap:16px}.arch .card{min-height:205px}.flow{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:20px}.node{padding:9px 12px;border:1px solid #38516d;border-radius:8px;background:#172a40;color:#cfe7f2;font-size:11px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}.stat{padding:16px;border:1px solid var(--line);border-radius:11px;background:#101c2c}.stat b{display:block;color:var(--cyan);font-size:21px}.stat small{color:var(--muted);font-size:10px}
+.note{margin-top:18px;padding:15px 18px;border-left:3px solid #e8b86a;background:#292217;color:#d9c6a4;font-size:12px;border-radius:0 8px 8px 0}
+.firmware{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:25px;border:1px solid var(--line);border-radius:15px;background:#0d1726}.firmware p{color:var(--muted);font-size:13px}.list{display:grid;grid-template-columns:1fr 1fr;gap:9px}.item{padding:12px;background:#142238;border:1px solid #293d57;border-radius:8px;font-size:12px}.item b{display:block;color:var(--cyan);font-size:10px}
+.links{display:flex;gap:12px;margin-top:18px}.doc{padding:13px 16px;border:1px solid #344b67;border-radius:9px;font-size:12px;font-weight:700;color:#d2e4f5}
+.notice{padding:22px;border:1px solid #71582f;background:#2b2419;color:#decba8;border-radius:13px;font-size:13px}
+footer{border-top:1px solid var(--line);padding:28px 0;color:#7e90a8;font-size:12px}footer .wrap{display:flex;justify-content:space-between}
+
+/* 3D hero junction treatment */
+.hero-art{
+  isolation:isolate;
+  perspective:1100px;
+  background:
+    radial-gradient(ellipse at 50% 48%,#284a68 0%,#14263b 43%,transparent 72%),
+    linear-gradient(145deg,#172940,#0b1422);
+  box-shadow:0 34px 90px #0009,inset 0 1px 0 #ffffff12;
+}
+.hero-art:before{
+  content:"";position:absolute;inset:-35%;
+  z-index:-1;pointer-events:none;
+  background:radial-gradient(circle at 50% 52%,#4ddce51c,transparent 48%);
+  animation:ambientPulse 6s ease-in-out infinite;
+}
+.junction{
+  transform:rotateX(17deg) rotateZ(-2deg) scale(1.08);
+  transform-style:preserve-3d;
+  filter:drop-shadow(0 26px 18px #0008);
+  transition:transform .65s cubic-bezier(.2,.8,.2,1),filter .65s ease;
+}
+.hero-art:hover .junction{
+  transform:rotateX(11deg) rotateZ(0deg) scale(1.12) translateY(-5px);
+  filter:drop-shadow(0 34px 22px #0009);
+}
+.rv,.rh{
+  background:linear-gradient(145deg,#34485c 0%,#26384b 48%,#1d2d40 100%);
+  box-shadow:inset 0 3px 0 #ffffff0c,inset 0 -7px 15px #0003,0 12px 0 #101b29;
+  transform:translateZ(8px);
+}
+.rv:after,.rh:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,#ffffff05,transparent 24%,transparent 76%,#00000012);
+}
+.cv,.ch{border-color:#c6d8eb88;filter:drop-shadow(0 0 3px #b8d8ef55)}
+.cv{transform:translateZ(10px)}
+.ch{transform:translateZ(10px)}
+.sig{
+  border-color:#8da4bd;
+  background:linear-gradient(145deg,#1a2636,#070d16);
+  box-shadow:0 5px 0 #050a11,0 9px 14px #0008,inset 0 1px 2px #ffffff24;
+  transform-style:preserve-3d;
+}
+.sig i{box-shadow:inset 0 1px 1px #ffffff20}
+.sig i:first-child{box-shadow:0 0 12px #ff5b66,inset 0 1px 1px #ffffff55}
+.se{transform:rotate(90deg) translateZ(14px)}
+.sw{transform:rotate(-90deg) translateZ(14px)}
+.sn{transform:translateZ(14px)}
+.ss{transform:rotate(180deg) translateZ(14px)}
+.car{
+  width:22px;height:34px;border-radius:7px;
+  background:linear-gradient(115deg,#8af5f1 0%,#42b8d1 45%,#23749f 100%);
+  box-shadow:0 9px 0 #174d6b,0 15px 20px #0008,0 0 22px #58e1e866,inset 2px 2px 3px #ffffff80,inset -3px -3px 5px #14506e;
+  transform:translateZ(24px);
+  animation:carFloat 3.8s ease-in-out infinite;
+}
+.car:before{
+  content:"";position:absolute;left:4px;right:4px;top:5px;height:11px;
+  border-radius:4px 4px 2px 2px;
+  background:linear-gradient(145deg,#d5ffffbb,#5eb9d888);
+  box-shadow:inset 0 1px 2px #fff9;
+}
+.car:after{
+  content:"";position:absolute;left:3px;right:3px;bottom:4px;height:4px;
+  border-radius:3px;background:#d8ffff99;filter:blur(.4px);
+}
+.c1{animation-delay:-.3s}
+.c2{
+  background:linear-gradient(115deg,#ffe0a6 0%,#f1a85d 48%,#a85e32 100%);
+  box-shadow:0 9px 0 #774326,0 15px 20px #0008,0 0 22px #ffc07866,inset 2px 2px 3px #fff9,inset -3px -3px 5px #8a4c2c;
+  animation-delay:-1.5s;
+}
+.c3{animation-delay:-2.2s}
+.c4{animation-delay:-.9s}
+.art-foot{z-index:2;text-shadow:0 1px 8px #000}
+@keyframes carFloat{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@keyframes ambientPulse{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){
+  .hero-art:before,.car{animation:none}
+  .junction,.hero-art:hover .junction{transition:none}
+}
+
+@media(min-width:1500px){.hero{padding-top:110px}}
+</style></head>
+<body>
+<header><div class="wrap nav">
+<a class="brand" href="#home"><span class="mark">↗</span><span>SMART JUNCTION<small>ADAPTIVE TRAFFIC SYSTEM</small></span></a>
+<nav><a href="#overview">Overview</a><a href="#features">Features</a><a href="#simulator">Simulator</a><a href="#architecture">Architecture</a><a href="#firmware">Firmware</a></nav>
+<a class="btn primary" href="#simulator">Explore project ↗</a>
+</div></header>
+<main>
+<section class="wrap hero" id="home"><div>
+<div class="eyebrow">Engineering project · ESP32 concept</div>
+<h1>Smarter signals.<br><span>Smoother junctions.</span></h1>
+<p class="lead">An educational project exploring adaptive traffic-signal timing, pedestrian requests, emergency-vehicle priority, and a proposed ESP32-based controller.</p>
+<div class="actions"><a class="btn primary" href="#simulator">Explore the simulator ↗</a><a class="btn secondary" href="#architecture">View system design</a></div>
+<div class="subnote">Desktop-first project showcase · Interactive browser simulation</div></div>
+<div class="hero-art"><div class="art-head"><span>JUNCTION OVERVIEW / 01</span><span class="status">● SIMULATION CONCEPT</span></div>
+<div class="junction"><div class="rv"></div><div class="rh"></div><div class="cv"></div><div class="ch"></div>
+<div class="sig sn"><i></i><i></i><i></i></div><div class="sig ss"><i></i><i></i><i></i></div><div class="sig se"><i></i><i></i><i></i></div><div class="sig sw"><i></i><i></i><i></i></div>
+<div class="car c1"></div><div class="car c2"></div><div class="car c3"></div><div class="car c4"></div></div><div class="art-foot">NORTH · EAST · SOUTH · WEST</div></div>
+</section>
+<section class="block" id="overview"><div class="wrap"><div class="head"><div><div class="eyebrow">01 / Project overview</div><h2>One junction. Multiple<br>traffic scenarios.</h2></div><p>Smart Junction demonstrates how traffic conditions, waiting queues, pedestrian requests, and simulated emergency events can influence a traffic controller's decisions.</p></div>
+<div class="cards">
+<article class="card"><div class="ico">◫</div><h3>Browser simulation</h3><p>A top-down four-way intersection with left-hand traffic and animated vehicles, signal states, and live metrics.</p><span class="tag">Interactive software</span></article>
+<article class="card"><div class="ico">⌘</div><h3>Adaptive control concept</h3><p>Queue lengths and waiting time contribute to phase decisions, with configurable minimum-green, maximum-green, and extension timing.</p><span class="tag">Decision logic</span></article>
+<article class="card"><div class="ico">⌁</div><h3>ESP32 hardware concept</h3><p>A proposed controller architecture documents sensor inputs, I/O expanders, shift-register outputs, and alert components.</p><span class="tag">Hardware proposal</span></article></div></div></section>
+<section class="block" id="features"><div class="wrap"><div class="head"><div><div class="eyebrow">02 / Capabilities</div><h2>Designed to be explored.</h2></div><p>Explore the documented features in the original simulator. The showcase preserves its controls instead of recreating them.</p></div>
+<div class="cards">
+<article class="card"><div class="ico">⇄</div><h3>Two operating modes</h3><p>Switch between 2-phase operation for opposing pairs and 4-phase operation for individual approaches.</p></article>
+<article class="card"><div class="ico">◷</div><h3>Traffic-aware timing</h3><p>Adjust arrival rates by approach and observe queues, waiting times, and green-extension decisions.</p></article>
+<article class="card"><div class="ico">♙</div><h3>Pedestrian requests</h3><p>Request a crossing phase and observe the WALK and flashing intervals.</p></article>
+<article class="card"><div class="ico">✚</div><h3>Emergency scenario</h3><p>Dispatch a simulated ambulance from a selected direction and explore the modeled priority behaviour.</p></article>
+<article class="card"><div class="ico">▤</div><h3>Live metrics</h3><p>View average waiting time, vehicles passed, and current queue lengths for all four approaches.</p></article>
+<article class="card"><div class="ico">☷</div><h3>Decision log</h3><p>Review the simulator's log of signal changes and selected traffic-control actions.</p></article></div></div></section>
+<section class="block" id="simulator"><div class="wrap"><div class="head"><div><div class="eyebrow">03 / Interactive demonstration</div><h2>Try the simulator.</h2></div><p>The original browser simulation is embedded below. Change traffic rates, switch modes, request pedestrian crossings, or run the guided demo.</p></div>
+<div class="sim"><div class="simtop"><strong>SMART JUNCTION / SIMULATOR</strong><span>Original project interface · Runs locally in your browser</span></div>
+<div class="simframe"><iframe src="simulator.html" title="Smart Junction traffic simulator" loading="lazy"></iframe></div>
+<div class="simfoot"><span>If the embedded view is too small, open the simulator in its own tab.</span><a href="simulator.html" target="_blank" rel="noopener">Open simulator full page ↗</a></div></div></div></section>
+<section class="block" id="architecture"><div class="wrap"><div class="head"><div><div class="eyebrow">04 / System architecture</div><h2>From sensing to signals.</h2></div><p>The supplied README and simulator diagrams describe a proposed hardware arrangement, not a verified physical assembly.</p></div>
+<div class="arch">
+<article class="card"><div class="ico">⌕</div><h3>Input layer</h3><p>24 IR lane sensors are described for stop-line and rear positions, along with four pedestrian buttons. The conceptual diagram also shows an RF receiver / button and an optional microphone.</p><div class="flow"><span class="node">IR sensors</span><span class="node">Pedestrian buttons</span><span class="node">Emergency input</span></div></article>
+<article class="card"><div class="ico">▣</div><h3>Controller layer</h3><p>The proposed ESP32 firmware uses two I²C MCP23017 input expanders and a state-machine approach with watchdog and conflict-monitor logic.</p><div class="flow"><span class="node">MCP23017 ×2</span><span class="node">→</span><span class="node">ESP32</span></div></article>
+<article class="card"><div class="ico">▥</div><h3>Output layer</h3><p>The firmware describes three daisy-chained 74HC595 shift registers for 24 lamp outputs, including signal and pedestrian indicators.</p><div class="flow"><span class="node">ESP32</span><span class="node">→</span><span class="node">74HC595 ×3</span><span class="node">→</span><span class="node">24 outputs</span></div></article>
+<article class="card"><div class="ico">◉</div><h3>Alert layer</h3><p>The proposed arrangement includes a buzzer output and an emergency input. The optional acoustic detection concept is documented separately.</p><div class="flow"><span class="node">Emergency input</span><span class="node">→</span><span class="node">ESP32</span><span class="node">→</span><span class="node">Buzzer</span></div></article></div>
+<div class="stats"><div class="stat"><b>23 / 18 / 5</b><small>DATA / CLOCK / LATCH GPIO</small></div><div class="stat"><b>21 / 22</b><small>I²C SDA / SCL GPIO</small></div><div class="stat"><b>27</b><small>EMERGENCY INPUT GPIO</small></div><div class="stat"><b>26</b><small>BUZZER GPIO</small></div></div>
+<div class="note">Hardware note: the circuit and block diagrams are conceptual. Component compatibility, electrical design, firmware behaviour, and physical safety require independent engineering review before any isolated educational prototype is assembled.</div>
+</div></section>
+<section class="block" id="firmware"><div class="wrap"><div class="head"><div><div class="eyebrow">05 / Firmware & files</div><h2>The code behind<br>the concept.</h2></div><p>The supplied Arduino sketch is a separate ESP32 firmware file. It is not connected to the browser simulator.</p></div>
+<div class="firmware"><div><h3>ESP32 firmware overview</h3><p>The sketch uses Arduino C++, Wire, Adafruit MCP23X17, and the ESP32 task watchdog. It defines signal timing constants and a state machine for normal, pedestrian, emergency, and fail-safe states.</p><a class="btn primary" href="smart_traffic_esp32.ino" download>Download ESP32 firmware ↓</a></div>
+<div class="list"><div class="item"><b>OUTPUTS</b>3 × 74HC595</div><div class="item"><b>INPUT EXPANDERS</b>2 × MCP23017</div><div class="item"><b>LANE INPUTS</b>24 IR sensors</div><div class="item"><b>PEDESTRIAN INPUTS</b>4 buttons</div><div class="item"><b>EMERGENCY</b>GPIO 27 interrupt</div><div class="item"><b>ALERT</b>GPIO 26 buzzer</div></div></div>
+<div class="links"><a class="doc" href="docs/PROJECT_README.md" target="_blank">Read original project README ↗</a><a class="doc" href="simulator.html" target="_blank">Open original simulator ↗</a></div></div></section>
+<section class="block"><div class="wrap"><div class="head"><div><div class="eyebrow">06 / Project scope</div><h2>Clear about what<br>is demonstrated.</h2></div><p>A good engineering showcase distinguishes simulation results, proposed designs, and verified hardware.</p></div>
+<div class="notice"><strong>Educational-use notice.</strong> Smart Junction is an educational and demonstration simulator, not a certified traffic-control system. The browser simulation does not communicate with physical sensors, signal lamps, or an ESP32 board. Do not connect this prototype to public-road traffic infrastructure or use it to control real traffic. Any physical prototype should remain an isolated, supervised educational setup and undergo appropriate engineering, electrical, and safety review.</div></div></section>
+</main><footer><div class="wrap"><span>© Smart Junction · ESP32 Adaptive Traffic Controller Simulator</span><span>Desktop-first engineering project showcase</span></div></footer>
+</body></html>

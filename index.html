@@ -1,0 +1,451 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SPICEGRID - Interactive Virtual Electronics Laboratory">
+    <title>SPICEGRID | Virtual Electronics Laboratory</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .hero-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .hero-buttons .btn,
+        .hero-buttons .btn-outline {
+            min-width: 190px;
+        }
+
+        .hero-buttons .btn,
+        .card-link a,
+        .cta .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .arrow {
+            display: inline-block;
+            transition: transform .3s ease;
+            font-size: 19px;
+        }
+
+        .hero-buttons a:hover .arrow,
+        .card-link a:hover .arrow,
+        .cta .btn:hover .arrow {
+            transform: translateX(6px);
+        }
+
+        .hero-visual {
+            position: absolute;
+            right: 9%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 340px;
+            height: 340px;
+            z-index: 1;
+            display: grid;
+            place-items: center;
+        }
+
+        .orbit {
+            position: absolute;
+            width: 290px;
+            height: 290px;
+            border: 2px solid rgba(0,217,255,.35);
+            border-radius: 50%;
+            animation: rotate 18s linear infinite;
+        }
+
+        .orbit.two {
+            width: 230px;
+            height: 230px;
+            border-color: rgba(168,85,247,.55);
+            animation-direction: reverse;
+        }
+
+        .core {
+            width: 135px;
+            height: 135px;
+            border-radius: 30px;
+            display: grid;
+            place-items: center;
+            font-size: 58px;
+            color: var(--cyan);
+            background: linear-gradient(145deg,#172e5c,#10152f);
+            border: 2px solid var(--cyan);
+            box-shadow: 0 0 45px rgba(0,217,255,.3),
+                        inset 0 0 30px rgba(0,217,255,.12);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes rotate {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            50% {
+                box-shadow: 0 0 65px rgba(0,217,255,.5),
+                            inset 0 0 35px rgba(0,217,255,.2);
+            }
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 16px;
+            margin-top: 40px;
+            max-width: 620px;
+        }
+
+        .stat {
+            padding: 16px;
+            border: 1px solid var(--border);
+            background: rgba(21,30,61,.8);
+            border-radius: 14px;
+        }
+
+        .stat strong {
+            display: block;
+            color: var(--cyan);
+            font-family: 'Orbitron',sans-serif;
+            font-size: 24px;
+        }
+
+        .stat span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .lab-card {
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .lab-card .card-link {
+            margin-top: auto;
+            padding-top: 22px;
+        }
+
+        .card-link a {
+            padding: 11px 18px;
+            border-radius: 9px;
+            font-weight: 800;
+            color: #071022;
+            background: var(--cyan);
+            box-shadow: 0 4px 0 #008ba7;
+            transition: .2s;
+        }
+
+        .digital-card .card-link a {
+            background: var(--pink);
+            box-shadow: 0 4px 0 #b92770;
+        }
+
+        .card-link a:hover {
+            transform: translateY(-3px);
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 20px;
+        }
+
+        .step-number {
+            font-family: 'Orbitron',sans-serif;
+            font-size: 30px;
+            color: var(--violet);
+            margin-bottom: 12px;
+        }
+
+        .cta {
+            text-align: center;
+            padding: 55px 25px;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            background: linear-gradient(120deg,rgba(0,217,255,.1),rgba(168,85,247,.13));
+        }
+
+        .cta h2 {
+            font-family: 'Orbitron',sans-serif;
+            font-size: clamp(24px,4vw,36px);
+            margin-bottom: 12px;
+        }
+
+        .cta p {
+            color: var(--muted);
+            margin-bottom: 24px;
+        }
+
+        @media(max-width:900px) {
+            .hero-visual {
+                opacity: .25;
+                right: -80px;
+            }
+        }
+
+        @media(max-width:600px) {
+            .hero-visual { display:none; }
+            .stats { grid-template-columns: 1fr; }
+            .steps-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+<header class="navbar">
+    <a href="index.html" class="logo">&#9889; SPICEGRID</a>
+
+    <nav class="nav-links">
+        <a href="index.html" class="active">Home</a>
+        <a href="analog/index.html">Analog Lab</a>
+        <a href="digital/index.html">Digital Lab</a>
+        <a href="Mini project/index.html">Mini Project</a>
+    </nav>
+</header>
+
+<!-- HERO SECTION -->
+<main>
+
+<section class="hero">
+    <div class="hero-content">
+
+        <span class="eyebrow">&#9889; VIRTUAL ELECTRONICS LABORATORY</span>
+
+        <h1>
+            Explore Electronics.<br>
+            <span>Experience Innovation.</span>
+        </h1>
+
+        <p>
+            Learn electronics through interactive circuit simulations.
+            Explore components, build virtual circuits, observe live results
+            and understand the science behind every connection.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="simulation.html" class="btn">
+                START SIMULATING <span class="arrow">&rarr;</span>
+            </a>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <strong>2</strong>
+                <span>Electronics Laboratories</span>
+            </div>
+
+            <div class="stat">
+                <strong>8</strong>
+                <span>Experiment Groups</span>
+            </div>
+
+            <div class="stat">
+                <strong>&infin;</strong>
+                <span>Learning Possibilities</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-visual">
+        <div class="orbit"></div>
+        <div class="orbit two"></div>
+        <div class="core">&#9889;</div>
+    </div>
+</section>
+
+<!-- LABORATORIES -->
+<section class="container">
+
+    <div class="section-heading">
+        <span class="eyebrow">YOUR VIRTUAL WORKSPACE</span>
+        <h2>Explore Your <span class="gradient-text">Laboratories</span></h2>
+        <p>
+            Choose a laboratory and explore the experiments through
+            interactive circuit diagrams and real-time calculations.
+        </p>
+    </div>
+
+    <div class="lab-grid">
+
+        <!-- ANALOG -->
+        <article class="lab-card analog-card">
+
+            <div class="icon-box">&#9681;</div>
+
+            <span class="tag">ANALOG ELECTRONICS</span>
+
+            <h3>Analog Circuit Laboratory</h3>
+
+            <p>
+                Explore resistors, LEDs, diode circuits, wave shaping,
+                Wheatstone bridges and regulated power supplies.
+            </p>
+
+            <ul style="color:var(--muted);font-size:13px;margin:18px 0 0 18px;">
+                <li>Resistor and LED circuits</li>
+                <li>Wheatstone bridge</li>
+                <li>Clipper and clamper circuits</li>
+                <li>Voltage multipliers and Zener diode</li>
+                <li>Regulated DC power supply</li>
+            </ul>
+
+            <div class="card-link">
+                <a href="analog/index.html">
+                    ENTER ANALOG LAB <span class="arrow">&rarr;</span>
+                </a>
+            </div>
+        </article>
+
+        <!-- DIGITAL -->
+        <article class="lab-card digital-card">
+
+            <div class="icon-box">&#9003;</div>
+
+            <span class="tag" style="color:var(--pink);border-color:rgba(255,79,163,.35);background:rgba(255,79,163,.08);">
+                DIGITAL ELECTRONICS
+            </span>
+
+            <h3>Digital Circuit Laboratory</h3>
+
+            <p>
+                Discover logic gates, transistor implementations,
+                Boolean functions and universal logic gates.
+            </p>
+
+            <ul style="color:var(--muted);font-size:13px;margin:18px 0 0 18px;">
+                <li>Logic gates using switches</li>
+                <li>Logic gates using transistors</li>
+                <li>Boolean functions using logic ICs</li>
+                <li>K-map simplification</li>
+                <li>Four-variable universal gate circuits</li>
+            </ul>
+
+            <div class="card-link">
+                <a href="digital/index.html">
+                    ENTER DIGITAL LAB <span class="arrow">&rarr;</span>
+                </a>
+            </div>
+        </article>
+
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section class="container">
+
+    <div class="section-heading">
+        <span class="eyebrow">LEARN BY EXPERIMENTING</span>
+        <h2>Inside SPICEGRID</h2>
+        <p>Every experiment is designed to help you understand how circuits work.</p>
+    </div>
+
+    <div class="feature-grid">
+
+        <article class="feature-card">
+            <div class="icon-box">&#9889;</div>
+            <h3>Interactive Circuits</h3>
+            <p>Explore circuit components and change their input values to observe their behaviour.</p>
+        </article>
+
+        <article class="feature-card">
+            <div class="icon-box">&sum;</div>
+            <h3>Live Calculations</h3>
+            <p>Understand voltage, current, resistance, power and other important electrical quantities.</p>
+        </article>
+
+        <article class="feature-card">
+            <div class="icon-box">&#9681;</div>
+            <h3>Waveform Analysis</h3>
+            <p>Study input and output waveforms of applicable analog circuits.</p>
+        </article>
+
+        <article class="feature-card">
+            <div class="icon-box">&#9673;</div>
+            <h3>Visual Learning</h3>
+            <p>Observe component states, circuit behaviour and simulation results visually.</p>
+        </article>
+
+        <article class="feature-card">
+            <div class="icon-box">&#9003;</div>
+            <h3>Logic Verification</h3>
+            <p>Test digital logic functions using truth tables and circuit implementations.</p>
+        </article>
+
+        <article class="feature-card">
+            <div class="icon-box">&#9645;</div>
+            <h3>Learning Resources</h3>
+            <p>Understand formulas, working principles and calculations for each experiment.</p>
+        </article>
+
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="container">
+
+    <div class="section-heading">
+        <span class="eyebrow">SIMPLE LEARNING PROCESS</span>
+        <h2>How SPICEGRID Works</h2>
+    </div>
+
+    <div class="steps-grid">
+
+        <article class="feature-card">
+            <div class="step-number">01</div>
+            <h3>Select an Experiment</h3>
+            <p>Choose an analog or digital electronics experiment.</p>
+        </article>
+
+        <article class="feature-card">
+            <div class="step-number">02</div>
+            <h3>Explore the Circuit</h3>
+            <p>Study the circuit diagram and interact with its available controls.</p>
+        </article>
+
+        <article class="feature-card">
+            <div class="step-number">03</div>
+            <h3>Observe the Results</h3>
+            <p>View the calculations, circuit states and outputs as the simulation changes.</p>
+        </article>
+
+    </div>
+</section>
+
+<!-- CALL TO ACTION -->
+<section class="container">
+    <div class="cta">
+        <span class="eyebrow">YOUR ELECTRONICS JOURNEY STARTS HERE</span>
+
+        <h2>Ready to Explore?</h2>
+
+        <p>
+            Enter the virtual laboratory and start learning
+            electronics through simulation.
+        </p>
+
+
+    </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+    <p><strong>&#9889; SPICEGRID</strong> | Virtual Electronics Laboratory</p>
+    <p style="font-size:12px;margin-top:8px;">
+        Learn &middot; Experiment &middot; Simulate &middot; Innovate
+    </p>
+</footer>
+
+</body>
+</html>

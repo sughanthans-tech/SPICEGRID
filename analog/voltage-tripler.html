@@ -1,0 +1,491 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voltage Tripler | SPICEGRID</title>
+<link rel="stylesheet" href="../css/style.css">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b20;color:#f3f6ff;font-family:Arial,sans-serif}
+.page{max-width:1350px;margin:auto;padding:25px 18px}
+h1{color:#00d9ff}
+h2{font-size:19px;color:#00d9ff;margin-top:0}
+.subtitle,.note{color:#aab5d0;line-height:1.6}
+.panel{background:#111832;border:1px solid #29365d;border-radius:14px;padding:20px;margin-bottom:20px}
+.visual-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.visual-row .panel{min-width:0}
+.diagram{width:100%;display:block;margin:auto}
+.wire{stroke:#00d9ff;stroke-width:3;fill:none;stroke-linecap:round}
+.component{stroke:#f3f6ff;stroke-width:2.5;fill:none}
+.node{fill:#00d9ff}
+.diagram text{font-family:Arial,sans-serif;fill:#f3f6ff;font-size:14px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px}
+.control label{display:block;color:#cbd5f1;margin-bottom:9px;font-size:14px}
+input[type=range]{width:100%;accent-color:#00d9ff}
+.value{color:#00d9ff;font-weight:bold}
+button{background:#00d9ff;color:#071020;border:0;border-radius:7px;padding:11px 20px;font-weight:bold;cursor:pointer}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.metric,.state{background:#080f27;border:1px solid #29365d;padding:15px;border-radius:9px}
+.metric small{display:block;color:#aab5d0;margin-bottom:8px}
+.metric strong{color:#b6ff4a;font-size:19px}
+.states{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.state strong{display:block;color:#b6ff4a;margin-top:8px}
+.graph-wrap,.table-wrap{overflow-x:auto}
+canvas{display:block;width:100%;min-width:0;height:380px;background:#080f27;border:1px solid #29365d;border-radius:9px}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{padding:11px;text-align:center;border-bottom:1px solid #29365d}
+th{color:#00d9ff}
+@media(max-width:850px){.visual-row{grid-template-columns:1fr}}
+@media(max-width:600px){.page{padding:15px 11px}.panel{padding:14px}}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<h1>Half-Wave Voltage Tripler</h1>
+<p class="subtitle">
+A voltage tripler uses three diodes and three capacitors to convert AC voltage into a higher DC voltage, approximately three times the peak input voltage.
+</p>
+
+<div class="visual-row">
+
+<!-- CIRCUIT -->
+<div class="panel">
+<h2>Actual Circuit Diagram</h2>
+
+<svg class="diagram" viewBox="0 0 620 430">
+
+<!-- AC source -->
+<circle cx="95" cy="210" r="31" class="component"/>
+<path d="M78 210 Q86 191 95 210 T112 210"
+stroke="#b6ff4a" stroke-width="2.5" fill="none"/>
+<text x="95" y="260" text-anchor="middle">AC Input</text>
+<text x="95" y="280" text-anchor="middle" id="inputLabel">10 V peak</text>
+
+<!-- Input upper and lower connections -->
+<path d="M95 179 V105 H155" class="wire"/>
+<path d="M95 241 V345 H470" class="wire"/>
+
+<!-- C1 series capacitor -->
+<path d="M155 87 V123 M170 87 V123" class="component"/>
+<path d="M155 105 H170 M170 105 H225" class="wire"/>
+<text x="162" y="72" text-anchor="middle">C1</text>
+
+<!-- First junction -->
+<circle cx="225" cy="105" r="5" class="node"/>
+<path d="M225 105 H300" class="wire"/>
+
+<!-- D1 vertical branch: anode bottom, cathode top -->
+<path d="M225 105 V165" class="wire"/>
+<path d="M205 195 L245 195 L225 165 Z"
+fill="#00d9ff" stroke="#00d9ff" stroke-width="2"/>
+<path d="M205 160 H245" stroke="#f3f6ff" stroke-width="4"/>
+<path d="M225 195 V345" class="wire"/>
+<text x="190" y="185" text-anchor="end">D1</text>
+
+<!-- C2 on lower path -->
+<path d="M225 345 H260" class="wire"/>
+<path d="M260 328 V362 M275 328 V362" class="component"/>
+<path d="M275 345 H300" class="wire"/>
+<text x="268" y="310" text-anchor="middle">C2</text>
+
+<!-- D2 vertical branch: opposite direction -->
+<path d="M300 105 V165" class="wire"/>
+<path d="M280 165 L320 165 L300 195 Z"
+fill="#00d9ff" stroke="#00d9ff" stroke-width="2"/>
+<path d="M280 200 H320" stroke="#f3f6ff" stroke-width="4"/>
+<path d="M300 200 V345" class="wire"/>
+<text x="330" y="185">D2</text>
+
+<!-- Upper link to C3 -->
+<path d="M300 105 H355" class="wire"/>
+<path d="M355 87 V123 M370 87 V123" class="component"/>
+<path d="M370 105 H425" class="wire"/>
+<text x="362" y="72" text-anchor="middle">C3</text>
+
+<!-- D3 vertical branch -->
+<path d="M425 105 V165" class="wire"/>
+<path d="M405 195 L445 195 L425 165 Z"
+fill="#00d9ff" stroke="#00d9ff" stroke-width="2"/>
+<path d="M405 160 H445" stroke="#f3f6ff" stroke-width="4"/>
+<path d="M425 195 V345" class="wire"/>
+<text x="390" y="185" text-anchor="end">D3</text>
+
+<!-- Output connection -->
+<path d="M425 105 H470" class="wire"/>
+<circle cx="470" cy="105" r="5" class="node"/>
+<circle cx="470" cy="345" r="5" class="node"/>
+
+<text x="485" y="100">+</text>
+<text x="485" y="350">&minus;</text>
+<text x="515" y="210" text-anchor="middle">DC</text>
+<text x="515" y="230" text-anchor="middle">Output</text>
+
+<text x="470" y="75" text-anchor="middle">Vout</text>
+<text x="300" y="395" text-anchor="middle">Common return</text>
+
+</svg>
+
+<p class="note">
+The three diode-capacitor stages charge during different portions of the AC waveform. Their stored voltages add together to produce a higher DC output.
+</p>
+</div>
+
+<!-- WAVEFORM -->
+<div class="panel">
+<h2>Waveform Analysis</h2>
+<div class="graph-wrap">
+<canvas id="scope" width="1000" height="440"></canvas>
+</div>
+<p class="note">
+Yellow: AC input. Green: DC output. The output increases progressively through successive charging cycles towards approximately 3Vm.
+</p>
+</div>
+
+</div>
+
+<!-- CONTROLS -->
+<div class="panel">
+<h2>Simulation Controls</h2>
+
+<div class="controls">
+
+<div class="control">
+<label>Input Peak Voltage: <span class="value" id="ampVal">10 V</span></label>
+<input id="amplitude" type="range" min="2" max="30" value="10">
+</div>
+
+<div class="control">
+<label>Frequency: <span class="value" id="freqVal">50 Hz</span></label>
+<input id="frequency" type="range" min="10" max="100" step="5" value="50">
+</div>
+
+<div class="control">
+<label>Capacitor C1: <span class="value" id="c1Val">100 µF</span></label>
+<input id="c1" type="range" min="10" max="1000" step="10" value="100">
+</div>
+
+<div class="control">
+<label>Capacitor C2: <span class="value" id="c2Val">100 µF</span></label>
+<input id="c2" type="range" min="10" max="1000" step="10" value="100">
+</div>
+
+<div class="control">
+<label>Capacitor C3: <span class="value" id="c3Val">100 µF</span></label>
+<input id="c3" type="range" min="10" max="1000" step="10" value="100">
+</div>
+
+<div class="control">
+<label>Diode Forward Drop: <span class="value" id="dropVal">0.7 V</span></label>
+<input id="drop" type="range" min="0.2" max="1.2" step="0.1" value="0.7">
+</div>
+
+</div>
+</div>
+
+<!-- READINGS -->
+<div class="panel">
+<h2>Output Readings</h2>
+<div class="metrics">
+<div class="metric"><small>Input Peak</small><strong id="inputPeak">--</strong></div>
+<div class="metric"><small>C1 Voltage</small><strong id="c1Voltage">--</strong></div>
+<div class="metric"><small>C2 Voltage</small><strong id="c2Voltage">--</strong></div>
+<div class="metric"><small>C3 Voltage</small><strong id="c3Voltage">--</strong></div>
+<div class="metric"><small>Ideal Output</small><strong id="idealOutput">--</strong></div>
+<div class="metric"><small>Practical Output</small><strong id="actualOutput">--</strong></div>
+<div class="metric"><small>Stored Energy</small><strong id="energy">--</strong></div>
+</div>
+</div>
+
+<!-- OPERATION -->
+<div class="panel">
+<h2>Diode and Capacitor Operation</h2>
+<div class="states">
+<div class="state">D1 &ndash; First charging stage<strong id="d1State">Conducting</strong></div>
+<div class="state">D2 &ndash; Second charging stage<strong id="d2State">Conducting</strong></div>
+<div class="state">D3 &ndash; Third charging stage<strong id="d3State">Conducting</strong></div>
+<div class="state">Capacitors<strong id="capState">Charging</strong></div>
+</div>
+<p class="note" id="working"></p>
+</div>
+
+<!-- CALCULATIONS -->
+<div class="panel">
+<h2>Calculation Table</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Parameter</th><th>Formula</th><th>Calculated Value</th></tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+</div>
+</div>
+
+<!-- PRINCIPLE -->
+<div class="panel">
+<h2>Working Principle</h2>
+<p class="note">
+<strong>First charging stage:</strong> The first diode-capacitor stage charges from the AC input.
+</p>
+<p class="note">
+<strong>Second charging stage:</strong> The second stage stores additional voltage through the next diode and capacitor.
+</p>
+<p class="note">
+<strong>Third charging stage:</strong> The third stage adds another voltage contribution. The output approaches three times the peak input voltage.
+</p>
+<p class="note">
+The ideal output is approximately 3Vm. The practical output is lower due to diode forward voltage drops and circuit losses. The displayed charging curve is an educational approximation.
+</p>
+</div>
+
+</div>
+
+<script>
+"use strict";
+
+const amplitude=document.getElementById("amplitude");
+const frequency=document.getElementById("frequency");
+const c1=document.getElementById("c1");
+const c2=document.getElementById("c2");
+const c3=document.getElementById("c3");
+const drop=document.getElementById("drop");
+
+function getSettings(){
+ const Vm=Number(amplitude.value);
+ const f=Number(frequency.value);
+ const C1=Number(c1.value);
+ const C2=Number(c2.value);
+ const C3=Number(c3.value);
+ const Vd=Number(drop.value);
+
+ const vC1=Math.max(0,Vm-Vd);
+ const vC2=Math.max(0,Vm-2*Vd);
+ const vC3=Math.max(0,Vm-2*Vd);
+ const ideal=3*Vm;
+ const vOut=Math.max(0,3*Vm-3*Vd);
+
+ const Ceq=1/(1/C1+1/C2+1/C3);
+ const storedEnergy=0.5*(Ceq/1000000)*vOut*vOut;
+
+ return {Vm,f,C1,C2,C3,Vd,vC1,vC2,vC3,ideal,vOut,Ceq,storedEnergy};
+}
+
+function updateLabels(s){
+ document.getElementById("ampVal").textContent=s.Vm+" V";
+ document.getElementById("freqVal").textContent=s.f+" Hz";
+ document.getElementById("c1Val").textContent=s.C1+" µF";
+ document.getElementById("c2Val").textContent=s.C2+" µF";
+ document.getElementById("c3Val").textContent=s.C3+" µF";
+ document.getElementById("dropVal").textContent=s.Vd.toFixed(1)+" V";
+ document.getElementById("inputLabel").textContent=s.Vm+" V peak";
+}
+
+function updateReadings(s){
+ document.getElementById("inputPeak").textContent=s.Vm.toFixed(2)+" V";
+ document.getElementById("c1Voltage").textContent=s.vC1.toFixed(2)+" V";
+ document.getElementById("c2Voltage").textContent=s.vC2.toFixed(2)+" V";
+ document.getElementById("c3Voltage").textContent=s.vC3.toFixed(2)+" V";
+ document.getElementById("idealOutput").textContent=s.ideal.toFixed(2)+" V";
+ document.getElementById("actualOutput").textContent=s.vOut.toFixed(2)+" V";
+ document.getElementById("energy").textContent=(s.storedEnergy*1000).toFixed(3)+" mJ";
+
+ document.getElementById("d1State").textContent="ON during its charging interval";
+ document.getElementById("d2State").textContent="ON during its charging interval";
+ document.getElementById("d3State").textContent="ON during its charging interval";
+ document.getElementById("capState").textContent="Stores accumulated charge";
+
+ document.getElementById("working").textContent=
+ "The three stages build the output towards "+s.vOut.toFixed(2)+
+ " V. Each capacitor stores charge during its respective charging interval.";
+}
+
+function drawGraph(s){
+ const canvas=document.getElementById("scope");
+ const ctx=canvas.getContext("2d");
+ const w=canvas.width,h=canvas.height;
+
+ const left=85,right=35,top=55,bottom=60;
+ const gw=w-left-right,gh=h-top-bottom;
+
+ const minV=-s.Vm*1.25;
+ const maxV=s.ideal*1.2;
+ const range=maxV-minV;
+
+ const X=t=>left+(t/4)*gw;
+ const Y=v=>top+(maxV-v)/range*gh;
+
+ ctx.clearRect(0,0,w,h);
+ ctx.fillStyle="#080f27";
+ ctx.fillRect(0,0,w,h);
+
+ // Grid
+ ctx.strokeStyle="#263453";
+ ctx.lineWidth=1;
+
+ for(let i=0;i<=8;i++){
+  const x=left+i*gw/8;
+  ctx.beginPath();
+  ctx.moveTo(x,top);
+  ctx.lineTo(x,top+gh);
+  ctx.stroke();
+ }
+
+ for(let i=0;i<=6;i++){
+  const v=minV+range*i/6;
+  ctx.beginPath();
+  ctx.moveTo(left,Y(v));
+  ctx.lineTo(left+gw,Y(v));
+  ctx.stroke();
+ }
+
+ // Zero reference
+ ctx.strokeStyle="#63718e";
+ ctx.lineWidth=1.5;
+ ctx.beginPath();
+ ctx.moveTo(left,Y(0));
+ ctx.lineTo(left+gw,Y(0));
+ ctx.stroke();
+
+ // AC input
+ ctx.strokeStyle="#ffcc55";
+ ctx.lineWidth=2.5;
+ ctx.beginPath();
+
+ for(let i=0;i<=1200;i++){
+  const t=4*i/1200;
+  const vin=s.Vm*Math.sin(2*Math.PI*t);
+  if(i===0)ctx.moveTo(X(t),Y(vin));
+  else ctx.lineTo(X(t),Y(vin));
+ }
+ ctx.stroke();
+
+ // Tripler output: three progressive charging stages
+ ctx.strokeStyle="#b6ff4a";
+ ctx.lineWidth=3;
+ ctx.beginPath();
+
+ let previous=0;
+ ctx.moveTo(X(0),Y(0));
+
+ for(let n=0;n<4;n++){
+  const peak=0.25+n;
+  const nextLevel=s.vOut*(1-Math.exp(-(n+1)/1.05));
+  const rampEnd=peak+0.15;
+
+  ctx.lineTo(X(peak),Y(previous));
+
+  for(let j=1;j<=60;j++){
+   const u=j/60;
+   const eased=1-Math.pow(1-u,3);
+   const value=previous+(nextLevel-previous)*eased;
+   const t=peak+(rampEnd-peak)*u;
+   ctx.lineTo(X(t),Y(value));
+  }
+
+  previous=nextLevel;
+ }
+
+ ctx.lineTo(X(4),Y(previous));
+ ctx.stroke();
+
+ // Charging points
+ ctx.fillStyle="#b6ff4a";
+
+ for(let n=0;n<4;n++){
+  const level=s.vOut*(1-Math.exp(-(n+1)/1.05));
+  const t=0.40+n;
+
+  ctx.beginPath();
+  ctx.arc(X(t),Y(level),4,0,Math.PI*2);
+  ctx.fill();
+ }
+
+ // Axis labels
+ ctx.font="12px Arial";
+ ctx.fillStyle="#aab5d0";
+ ctx.textAlign="right";
+
+ for(let i=0;i<=6;i++){
+  const v=minV+range*i/6;
+  ctx.fillText(v.toFixed(1)+" V",left-10,Y(v)+4);
+ }
+
+ ctx.textAlign="center";
+ for(let i=0;i<=4;i++){
+  ctx.fillText(i+" cycles",X(i),top+gh+22);
+ }
+
+ // Legend
+ ctx.textAlign="left";
+ ctx.font="13px Arial";
+ ctx.fillStyle="#ffcc55";
+ ctx.fillText(" ” AC input",left+5,23);
+
+ ctx.fillStyle="#b6ff4a";
+ ctx.fillText(" ” Tripler DC output",left+130,23);
+
+ ctx.fillStyle="#f3f6ff";
+ ctx.textAlign="center";
+ ctx.fillText("Time (cycles)",left+gw/2,h-8);
+
+ ctx.fillStyle="#b6ff4a";
+ ctx.textAlign="right";
+ ctx.fillText("Vout &asymp; "+s.vOut.toFixed(2)+" V",left+gw-5,Y(previous)-10);
+}
+
+function updateTable(s){
+ const q1=s.C1/1000000*s.vC1;
+ const q2=s.C2/1000000*s.vC2;
+ const q3=s.C3/1000000*s.vC3;
+
+ const rows=[
+  ["Input peak voltage","Vm",s.Vm,"V"],
+  ["C1 charging voltage","Vm &minus; Vd",s.vC1,"V"],
+  ["C2 charging voltage","Vm &minus; 2Vd",s.vC2,"V"],
+  ["C3 charging voltage","Vm &minus; 2Vd",s.vC3,"V"],
+  ["Ideal tripler output","3 &times; Vm",s.ideal,"V"],
+  ["Practical output","3Vm &minus; 3Vd",s.vOut,"V"],
+  ["C1 stored charge","C1 &times; VC1",q1*1000000," µC"],
+  ["C2 stored charge","C2 &times; VC2",q2*1000000," µC"],
+  ["C3 stored charge","C3 &times; VC3",q3*1000000," µC"],
+  ["Equivalent capacitance","1/(1/C1 + 1/C2 + 1/C3)",s.Ceq,"µF"],
+  ["Stored energy estimate"," ½ &times; Ceq &times; Vout&sup2;",s.storedEnergy*1000,"mJ"]
+ ];
+
+ const tbody=document.getElementById("tableBody");
+ tbody.innerHTML="";
+
+ rows.forEach(r=>{
+  const tr=document.createElement("tr");
+  [r[0],r[1],r[2].toFixed(2)+" "+r[3]].forEach(v=>{
+   const td=document.createElement("td");
+   td.textContent=v;
+   tr.appendChild(td);
+  });
+  tbody.appendChild(tr);
+ });
+}
+
+function updateSimulation(){
+ const s=getSettings();
+ updateLabels(s);
+ updateReadings(s);
+ drawGraph(s);
+ updateTable(s);
+}
+
+[amplitude,frequency,c1,c2,c3,drop].forEach(el=>{
+ el.addEventListener("input",updateSimulation);
+});
+
+updateSimulation();
+</script>
+</body>
+</html>
+
+

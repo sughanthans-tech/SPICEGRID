@@ -1,0 +1,482 @@
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08141b">
+  <title>Switch Logic Circuits | Interactive Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #08141b;
+      --panel: #10232d;
+      --panel-deep: #0b1a22;
+      --line: #2b4652;
+      --text: #e8f3f2;
+      --muted: #9ab0b8;
+      --cyan: #58e3cf;
+      --lime: #c6f477;
+      --amber: #ffc96e;
+      --red: #ff7580;
+      --radius: 16px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--page);
+      color: var(--text);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(32, 103, 105, .2), transparent 35rem),
+        radial-gradient(ellipse at 100% 10%, rgba(43, 69, 109, .17), transparent 34rem),
+        var(--page);
+    }
+    button { font: inherit; }
+    .page { width: min(1320px, calc(100% - 36px)); margin: 0 auto; padding: 38px 0 58px; }
+    .masthead { display: flex; align-items: flex-start; justify-content: space-between; gap: 22px; margin-bottom: 26px; }
+    .eyebrow { color: var(--cyan); font-size: .73rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 8px 0 10px; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.08; letter-spacing: -.05em; }
+    .intro { max-width: 780px; margin: 0; color: var(--muted); line-height: 1.65; }
+    .model-badge { flex: 0 0 auto; margin-top: 12px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 999px; color: #b6c8cd; font-size: .74rem; }
+    .toolbar { display: flex; justify-content: flex-end; margin: 0 0 16px; }
+    .reset-all, .reset-one {
+      padding: 9px 13px; border: 1px solid #405b66; border-radius: 9px;
+      background: #142a35; color: #d7e5e6; cursor: pointer; font-size: .78rem; font-weight: 750;
+      transition: border-color .16s ease, color .16s ease, transform .16s ease;
+    }
+    .reset-all:hover, .reset-one:hover { border-color: var(--amber); color: var(--amber); transform: translateY(-1px); }
+    button:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+    .gate-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+    .gate-nav-link {
+      padding: 8px 13px; border: 1px solid var(--line); border-radius: 9px;
+      background: #10232d; color: #b7c9cd; text-decoration: none; font-size: .77rem; font-weight: 800;
+      transition: border-color .16s ease, color .16s ease, background .16s ease;
+    }
+    .gate-nav-link:hover { border-color: var(--cyan); color: var(--cyan); }
+    .gate-nav-link[aria-current="page"] { border-color: var(--cyan); background: rgba(57, 153, 141, .16); color: var(--cyan); }
+    .circuits { display: block; }
+    .gate-card {
+      max-width: 980px; min-width: 0; margin: 0 auto; overflow: hidden; border: 1px solid rgba(115, 160, 174, .2);
+      border-radius: var(--radius); background: linear-gradient(145deg, rgba(18, 39, 50, .98), rgba(11, 27, 36, .98));
+      box-shadow: 0 16px 38px rgba(0, 0, 0, .17);
+    }
+    .gate-card[hidden] { display: none; }
+    .gate-card[data-gate="and"] { --accent: #58e3cf; }
+    .gate-card[data-gate="or"] { --accent: #ffc96e; }
+    .gate-card[data-gate="not"] { --accent: #c18cff; }
+    .gate-card[data-gate="nand"] { --accent: #ff8fc9; }
+    .gate-card[data-gate="nor"] { --accent: #70aaff; }
+    .gate-card[data-gate="buffer"] { --accent: #c6f477; }
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; padding: 19px 20px 14px; }
+    .card-head h2 { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 1.15rem; }
+    .gate-dot { width: 9px; height: 9px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 12px color-mix(in srgb, var(--accent), transparent 40%); }
+    .card-head p { margin: 6px 0 0; color: var(--muted); font-size: .81rem; line-height: 1.5; }
+    .card-number { color: #6d8790; font-size: .7rem; font-weight: 800; letter-spacing: .1em; }
+    .control-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 0 20px 14px; }
+    .input-control { display: inline-flex; align-items: center; gap: 8px; color: #d5e2e4; font-size: .82rem; }
+    .input-name { color: var(--accent); font-weight: 850; }
+    .input-value { min-width: 10px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .switch {
+      display: inline-flex; width: 52px; height: 30px; align-items: center; justify-content: flex-start;
+      padding: 3px; border: 1px solid #46616b; border-radius: 999px; background: #1c3039; cursor: pointer;
+      transition: background .16s ease, border-color .16s ease;
+    }
+    .switch[aria-checked="true"] { justify-content: flex-end; border-color: var(--accent); background: color-mix(in srgb, var(--accent), #142832 78%); }
+    .switch-knob { width: 22px; height: 22px; border-radius: 50%; background: #a4b8bc; box-shadow: 0 2px 6px #0008; transition: background .16s ease; }
+    .switch[aria-checked="true"] .switch-knob { background: var(--accent); box-shadow: 0 0 10px color-mix(in srgb, var(--accent), transparent 35%); }
+    .schematic-wrap { margin: 0 14px; overflow-x: auto; border: 1px solid rgba(123, 163, 175, .15); border-radius: 12px; background: var(--panel-deep); }
+    .schematic { display: block; width: 100%; min-width: 410px; height: auto; }
+    .schematic text { fill: #c1d2d5; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; }
+    .schematic .small { fill: #8da6ae; font-size: 9px; }
+    .schematic .power-label { fill: var(--amber); font-weight: 800; }
+    .schematic .out-label { fill: var(--lime); font-weight: 850; }
+    .schematic .wire { fill: none; stroke: #718991; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .schematic .wire.live { stroke: var(--lime); filter: drop-shadow(0 0 3px rgba(198, 244, 119, .55)); }
+    .schematic .contact-tip { fill: #0b1a22; stroke: #a8bcc1; stroke-width: 1.5; }
+    .schematic .contact-blade { stroke: #9bb0b5; stroke-width: 3; stroke-linecap: round; }
+    .schematic .contact-blade.closed { stroke: var(--cyan); filter: drop-shadow(0 0 3px rgba(88, 227, 207, .5)); }
+    .schematic .junction { fill: #a9bdc1; }
+    .schematic .junction.live { fill: var(--lime); }
+    .schematic .resistor { fill: #162d37; stroke: #ffc96e; stroke-width: 1.6; }
+    .schematic .battery { stroke: #e7f2f3; stroke-linecap: round; }
+    .schematic .battery.positive { stroke-width: 3.2; }
+    .schematic .battery.negative { stroke-width: 2; }
+    .schematic .led-bulb { fill: #172a32; stroke: #71868d; stroke-width: 2; }
+    .schematic .led-bulb.on { fill: var(--lime); stroke: #edffd1; filter: drop-shadow(0 0 8px rgba(198, 244, 119, .9)); }
+    .schematic .diode { fill: none; stroke: #91a5aa; stroke-width: 1.5; }
+    .schematic .diode.on { stroke: #20332b; }
+    .schematic .light-ray { stroke: #91a5aa; stroke-width: 1.4; }
+    .schematic .light-ray.on { stroke: var(--lime); }
+    .below-diagram { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 15px; align-items: center; padding: 14px 20px 4px; }
+    .explanation { margin: 0; color: var(--muted); font-size: .78rem; line-height: 1.55; }
+    .output-readout { display: flex; align-items: center; gap: 9px; min-width: 95px; justify-content: flex-end; }
+    .led-indicator { width: 17px; height: 17px; flex: 0 0 auto; border: 2px solid #52666c; border-radius: 50%; background: #29373b; box-shadow: inset 0 0 6px #0009; }
+    .led-indicator.on { border-color: #e4ffc0; background: var(--lime); box-shadow: 0 0 6px var(--lime), 0 0 16px rgba(198, 244, 119, .7); }
+    .readout-text { text-align: right; }
+    .readout-text span { display: block; color: var(--muted); font-size: .64rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .readout-text strong { color: var(--red); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 1.2rem; }
+    .readout-text strong.on { color: var(--lime); }
+    .truth-wrap { padding: 14px 20px 17px; }
+    .truth-title { margin: 0 0 7px; color: #86a1a9; font-size: .66rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .truth-table { width: 100%; border-collapse: collapse; text-align: center; font-size: .75rem; }
+    .truth-table th { padding: 6px 8px; color: var(--muted); font-size: .68rem; font-weight: 700; }
+    .truth-table td { padding: 6px 8px; border-top: 1px solid rgba(115, 160, 174, .12); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .truth-table tr.current { background: color-mix(in srgb, var(--accent), transparent 86%); color: var(--accent); font-weight: 850; box-shadow: inset 3px 0 0 var(--accent); }
+    .truth-table tr.current td { border-top-color: color-mix(in srgb, var(--accent), transparent 65%); }
+    .card-foot { display: flex; justify-content: flex-end; padding: 0 20px 18px; }
+    .page-navigation { display: flex; align-items: center; justify-content: space-between; gap: 14px; max-width: 980px; margin: 14px auto 0; }
+    .page-step { min-width: 104px; padding: 9px 13px; border: 1px solid #405b66; border-radius: 9px; background: #142a35; color: #d7e5e6; cursor: pointer; font-size: .78rem; font-weight: 750; }
+    .page-step:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
+    .page-step:disabled { opacity: .42; cursor: not-allowed; }
+    .page-count { color: var(--muted); font-size: .78rem; text-align: center; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+
+    @media (max-width: 560px) {
+      .page { width: min(100% - 22px, 600px); padding-top: 25px; }
+      .masthead { display: block; }
+      .model-badge { display: inline-block; margin-top: 14px; }
+      .gate-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .gate-nav-link { padding: 9px 6px; text-align: center; }
+      .card-head { padding: 17px 15px 13px; }
+      .control-row { padding: 0 15px 13px; }
+      .schematic-wrap { margin: 0 10px; }
+      .below-diagram { grid-template-columns: 1fr; gap: 9px; padding: 13px 15px 4px; }
+      .output-readout { justify-content: flex-start; }
+      .readout-text { text-align: left; }
+      .truth-wrap { padding: 13px 15px 15px; }
+      .card-foot { padding: 0 15px 16px; }
+      .page-step { min-width: 84px; padding: 8px 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">
+      <div>
+        <div class="eyebrow">Digital electronics · switch lab</div>
+        <h1>Switch Logic Circuits</h1>
+        <p class="intro">Explore six independent logic-level switching networks. Toggle each circuit’s inputs to watch its contacts change, follow the current path, and compare the output with its truth table.</p>
+      </div>
+      <div class="model-badge">Interactive logic-level switching model · not a SPICE simulation</div>
+    </header>
+
+    <div class="toolbar">
+      <button class="reset-all" id="reset-all" type="button">Reset all circuits</button>
+    </div>
+    <nav class="gate-nav" aria-label="Circuit pages">
+      <a class="gate-nav-link" href="#and" aria-current="page">AND</a>
+      <a class="gate-nav-link" href="#or">OR</a>
+      <a class="gate-nav-link" href="#not">NOT</a>
+      <a class="gate-nav-link" href="#nand">NAND</a>
+      <a class="gate-nav-link" href="#nor">NOR</a>
+      <a class="gate-nav-link" href="#buffer">BUFFER</a>
+    </nav>
+    <section class="circuits" id="circuits" aria-label="Switch logic circuit pages"></section>
+    <nav class="page-navigation" aria-label="Previous and next circuit page">
+      <button class="page-step" id="previous-page" type="button">← Previous</button>
+      <span class="page-count" id="page-count" aria-live="polite"></span>
+      <button class="page-step" id="next-page" type="button">Next →</button>
+    </nav>
+  </main>
+
+  <script>
+    "use strict";
+
+    // Every input switch is normally open; shunt branches implement the inverting gates.
+    const gateConfigs = [
+      { id: "and", name: "AND", inputs: 2, topology: "series", normallyClosed: false, number: "01", description: "Both normally-open contacts are in series, so current reaches the LED only when A and B are both on.", evaluate: (values) => values[0] && values[1] },
+      { id: "or", name: "OR", inputs: 2, topology: "parallel", normallyClosed: false, number: "02", description: "The normally-open contacts are in parallel; either closed path can complete the LED circuit.", evaluate: (values) => values[0] || values[1] },
+      { id: "not", name: "NOT", inputs: 1, topology: "parallel", normallyClosed: false, number: "03", description: "The normally-open A switch is in parallel with the LED branch. When A closes, it bypasses the LED; when A is off, the LED lights.", evaluate: (values) => !values[0] },
+      { id: "nand", name: "NAND", inputs: 2, topology: "parallel", normallyClosed: false, number: "04", description: "The LED branch is in parallel with a series A/B shunt branch. Both normally-open switches must close to bypass the LED.", evaluate: (values) => !(values[0] && values[1]) },
+      { id: "nor", name: "NOR", inputs: 2, topology: "parallel", normallyClosed: false, number: "05", description: "Two normally-open switches are in parallel from the output node to ground. Either ON input pulls the node low; the LED lights only when both are off.", evaluate: (values) => !(values[0] || values[1]) },
+      { id: "buffer", name: "BUFFER", inputs: 1, topology: "series", normallyClosed: false, number: "06", description: "The normally-open contact passes the input state directly to the LED output.", evaluate: (values) => values[0] }
+    ];
+    const inputState = Object.fromEntries(gateConfigs.map((gate) => [gate.id, Array(gate.inputs).fill(0)]));
+    const circuitsRoot = document.getElementById("circuits");
+
+    function buildCard(gate) {
+      const card = document.createElement("article");
+      card.className = "gate-card";
+      card.dataset.gate = gate.id;
+      const inputNames = gate.inputs === 1 ? ["A"] : ["A", "B"];
+      const switchMarkup = inputNames.map((name, index) => `
+        <div class="input-control">
+          <button class="switch" id="${gate.id}-switch-${index}" type="button" role="switch" aria-checked="false" aria-label="${gate.name} input ${name}">
+            <span class="switch-knob" aria-hidden="true"></span>
+          </button>
+          <span class="input-name">${name}</span>
+          <span class="input-value" id="${gate.id}-input-value-${index}" aria-hidden="true">0</span>
+        </div>`).join("");
+      const tableRows = Array.from({ length: 1 << gate.inputs }, (_, row) => {
+        const values = Array.from({ length: gate.inputs }, (_, bit) => (row >> (gate.inputs - bit - 1)) & 1);
+        const result = Number(Boolean(gate.evaluate(values)));
+        return `<tr id="${gate.id}-row-${row}" data-inputs="${values.join("")}"><td>${values.join("</td><td>")}</td><td>${result}</td></tr>`;
+      }).join("");
+
+      card.innerHTML = `
+        <div class="card-head">
+          <div>
+            <h2><span class="gate-dot" aria-hidden="true"></span>${gate.name}</h2>
+            <p>${gate.inputs} input${gate.inputs === 1 ? "" : "s"} · ${gate.topology} switch network</p>
+          </div>
+          <span class="card-number">${gate.number} / 06</span>
+        </div>
+        <div class="control-row" aria-label="${gate.name} input switches">${switchMarkup}</div>
+        <div class="schematic-wrap">
+          <svg class="schematic" id="${gate.id}-schematic" viewBox="0 0 480 270" role="img" aria-label="${gate.name} switching circuit schematic" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="below-diagram">
+          <p class="explanation">${gate.description}</p>
+          <div class="output-readout" role="status" aria-live="polite">
+            <span class="led-indicator" id="${gate.id}-led" aria-hidden="true"></span>
+            <div class="readout-text"><span>Output</span><strong id="${gate.id}-output">0</strong></div>
+          </div>
+        </div>
+        <div class="truth-wrap">
+          <h3 class="truth-title">Truth table · current row highlighted</h3>
+          <table class="truth-table" aria-label="${gate.name} truth table">
+            <thead><tr>${inputNames.map((name) => `<th scope="col">${name}</th>`).join("")}<th scope="col">F</th></tr></thead>
+            <tbody>${tableRows}</tbody>
+          </table>
+        </div>
+        <div class="card-foot"><button class="reset-one" id="${gate.id}-reset" type="button">Reset ${gate.name}</button></div>`;
+
+      inputNames.forEach((name, index) => {
+        card.querySelector(`#${gate.id}-switch-${index}`).addEventListener("click", () => {
+          inputState[gate.id][index] = inputState[gate.id][index] ? 0 : 1;
+          renderGate(gate);
+        });
+      });
+      card.querySelector(`#${gate.id}-reset`).addEventListener("click", () => {
+        inputState[gate.id].fill(0);
+        renderGate(gate);
+      });
+      circuitsRoot.append(card);
+      renderGate(gate);
+    }
+
+    function drawContact(x, y, inputName, inputValue) {
+      const isClosed = inputValue === 1;
+      const status = isClosed ? "CLOSED" : "OPEN";
+      const stateLabel = `${inputName} · ${inputValue} · ${status}`;
+      const bladeEndX = isClosed ? x : x + 12;
+      const bladeEndY = isClosed ? y + 8 : y + 3;
+      return `
+        <circle class="contact-tip" cx="${x}" cy="${y - 8}" r="2.5"/>
+        <circle class="contact-tip" cx="${x}" cy="${y + 8}" r="2.5"/>
+        <line class="contact-blade${isClosed ? " closed" : ""}" x1="${x}" y1="${y - 8}" x2="${bladeEndX}" y2="${bladeEndY}"/>
+        <text class="small" x="${x + 18}" y="${y + 4}">${stateLabel}</text>`;
+    }
+
+    function renderSchematic(gate, values, output) {
+      const svg = document.getElementById(`${gate.id}-schematic`);
+      const ledOn = Boolean(output);
+      const isNot = gate.id === "not";
+      const isNand = gate.id === "nand";
+      const isNor = gate.id === "nor";
+      const sharedFlow = isNot || isNand || isNor || ledOn;
+      const wire = (live) => `class="wire${live ? " live" : ""}"`;
+      let markup = `
+        <text class="power-label" x="18" y="34">+5 V SUPPLY</text>
+        <path ${wire(sharedFlow)} d="M80 50 H240"/>
+        <path ${wire(sharedFlow)} d="M80 50 V142 M80 160 V230 H240"/>
+        <line class="battery positive" x1="62" y1="142" x2="98" y2="142"/>
+        <line class="battery negative" x1="70" y1="160" x2="90" y2="160"/>
+        <text class="power-label" x="104" y="146">+</text>
+        <text class="small" x="104" y="165">−</text>
+        <text class="small" x="98" y="252">0 V RETURN / GND</text>`;
+
+      if (isNot) {
+        const switchOn = values[0] === 1;
+        const ledX = 188;
+        const switchX = 292;
+        markup += `
+          <path ${wire(true)} d="M240 50 V58"/>
+          <path class="resistor" d="M240 58 L232 64 L248 70 L232 76 L248 82 L232 88 L240 94 Z"/>
+          <text class="small" x="258" y="79">R1 · 330 Ω</text>
+          <path ${wire(true)} d="M240 94 V119 V137 H${switchX} M${ledX} 137 H240"/>
+          <circle class="junction live" cx="240" cy="137" r="3"/>
+          <text class="out-label" x="252" y="123">OUT = ${Number(ledOn)}</text>
+          <path ${wire(ledOn)} d="M${ledX} 137 V160 M${ledX} 192 V214"/>
+          <circle class="led-bulb${ledOn ? " on" : ""}" cx="${ledX}" cy="176" r="14"/>
+          <path class="diode${ledOn ? " on" : ""}" d="M${ledX - 6} 169 L${ledX + 6} 176 L${ledX - 6} 183 Z M${ledX + 7} 168 V184"/>
+          <path class="light-ray${ledOn ? " on" : ""}" d="M${ledX + 16} 165 L${ledX + 22} 159 M${ledX + 18} 174 L${ledX + 26} 174"/>
+          <path ${wire(switchOn)} d="M${switchX} 137 V166 M${switchX} 182 V214"/>
+          <path ${wire(true)} d="M${ledX} 214 H240 M240 214 H${switchX} M240 214 V230"/>
+          <circle class="junction live" cx="${ledX}" cy="137" r="2.5"/>
+          <circle class="junction live" cx="${switchX}" cy="137" r="2.5"/>
+          <circle class="junction live" cx="${ledX}" cy="214" r="2.5"/>
+          <circle class="junction live" cx="${switchX}" cy="214" r="2.5"/>`;
+        markup += drawContact(switchX, 174, "A", values[0]);
+      } else if (isNand) {
+        const branchX = 188;
+        const switchX = 292;
+        const switchPathLive = values.every((value) => value === 1);
+        const centers = [151, 196];
+        markup += `
+          <path ${wire(true)} d="M240 50 V58"/>
+          <path class="resistor" d="M240 58 L232 64 L248 70 L232 76 L248 82 L232 88 L240 94 Z"/>
+          <text class="small" x="258" y="79">R1 · 330 Ω</text>
+          <path ${wire(true)} d="M240 94 V119 V137 H${switchX} M${branchX} 137 H240"/>
+          <circle class="junction live" cx="240" cy="137" r="3"/>
+          <text class="out-label" x="252" y="123">OUT = ${Number(ledOn)}</text>
+          <path ${wire(ledOn)} d="M${branchX} 137 V160 M${branchX} 192 V214"/>
+          <circle class="led-bulb${ledOn ? " on" : ""}" cx="${branchX}" cy="176" r="14"/>
+          <path class="diode${ledOn ? " on" : ""}" d="M${branchX - 6} 169 L${branchX + 6} 176 L${branchX - 6} 183 Z M${branchX + 7} 168 V184"/>
+          <path class="light-ray${ledOn ? " on" : ""}" d="M${branchX + 16} 165 L${branchX + 22} 159 M${branchX + 18} 174 L${branchX + 26} 174"/>
+          <path ${wire(switchPathLive)} d="M${switchX} 137 V${centers[0] - 8} M${switchX} ${centers[0] + 8} V${centers[1] - 8} M${switchX} ${centers[1] + 8} V214"/>
+          <path ${wire(true)} d="M${branchX} 214 H240 M240 214 H${switchX} M240 214 V230"/>
+          <circle class="junction live" cx="${branchX}" cy="137" r="2.5"/>
+          <circle class="junction live" cx="${switchX}" cy="137" r="2.5"/>
+          <circle class="junction live" cx="${branchX}" cy="214" r="2.5"/>
+          <circle class="junction live" cx="${switchX}" cy="214" r="2.5"/>`;
+        markup += drawContact(switchX, centers[0], "A", values[0]);
+        markup += drawContact(switchX, centers[1], "B", values[1]);
+      } else if (isNor) {
+        const branchX = [188, 292];
+        const ledX = 136;
+        const contactY = 174;
+        markup += `
+          <path ${wire(true)} d="M240 50 V58"/>
+          <path class="resistor" d="M240 58 L232 64 L248 70 L232 76 L248 82 L232 88 L240 94 Z"/>
+          <text class="small" x="258" y="79">R1 · 1 kΩ pull-up</text>
+          <path ${wire(true)} d="M240 94 V119 V137 H${branchX[1]} M${branchX[0]} 137 H240 M${ledX} 137 H${branchX[0]}"/>
+          <circle class="junction live" cx="240" cy="137" r="3"/>
+          <text class="out-label" x="252" y="123">OUT = ${Number(ledOn)}</text>
+          <path ${wire(ledOn)} d="M${ledX} 137 V143"/>
+          <path class="resistor" d="M${ledX} 143 L${ledX - 6} 149 L${ledX + 6} 155 L${ledX - 6} 161 L${ledX + 6} 167 L${ledX} 173 Z"/>
+          <text class="small" x="88" y="161">R2 · 330 Ω</text>
+          <path ${wire(ledOn)} d="M${ledX} 173 V180"/>
+          <circle class="led-bulb${ledOn ? " on" : ""}" cx="${ledX}" cy="194" r="14"/>
+          <path class="diode${ledOn ? " on" : ""}" d="M${ledX - 6} 187 L${ledX + 6} 194 L${ledX - 6} 201 Z M${ledX + 7} 186 V202"/>
+          <path class="light-ray${ledOn ? " on" : ""}" d="M${ledX + 16} 183 L${ledX + 22} 177 M${ledX + 18} 192 L${ledX + 26} 192"/>
+          <path ${wire(ledOn)} d="M${ledX} 208 V214"/>`;
+        markup += `<path ${wire(true)} d="M${ledX} 214 H240 M240 214 H${branchX[1]} M240 214 V230"/>`;
+        branchX.forEach((x, index) => {
+          const switchOn = values[index] === 1;
+          markup += `<path ${wire(switchOn)} d="M${x} 137 V166 M${x} 182 V214"/>`;
+          markup += `<circle class="junction live" cx="${x}" cy="137" r="2.5"/>`;
+          markup += `<circle class="junction live" cx="${x}" cy="214" r="2.5"/>`;
+          markup += drawContact(x, contactY, ["A", "B"][index], values[index]);
+        });
+      } else {
+        const flow = ledOn;
+        markup += `
+          <path ${wire(flow)} d="M240 50 V58"/>
+          <path class="resistor" d="M240 58 L232 64 L248 70 L232 76 L248 82 L232 88 L240 94 Z"/>
+          <text class="small" x="258" y="79">R1 · 330 Ω</text>
+          <path ${wire(flow)} d="M240 94 V98"/>
+          <circle class="led-bulb${flow ? " on" : ""}" cx="240" cy="112" r="14"/>
+          <path class="diode${flow ? " on" : ""}" d="M234 105 L246 112 L234 119 Z M247 104 V120"/>
+          <path class="light-ray${flow ? " on" : ""}" d="M256 101 L262 95 M258 110 L266 110"/>
+          <path ${wire(flow)} d="M240 126 V140"/>
+          <circle class="junction${flow ? " live" : ""}" cx="240" cy="140" r="3"/>
+          <text class="out-label" x="252" y="144">OUT = ${Number(flow)}</text>`;
+
+        if (gate.topology === "series") {
+          const centers = gate.inputs === 1 ? [174] : [151, 196];
+          markup += `<path ${wire(flow)} d="M240 140 V${centers[0] - 8}"/>`;
+          centers.forEach((center, index) => {
+            markup += drawContact(240, center, ["A", "B"][index], values[index]);
+            if (index < centers.length - 1) {
+              markup += `<path ${wire(flow)} d="M240 ${center + 8} V${centers[index + 1] - 8}"/>`;
+            }
+          });
+          markup += `<path ${wire(flow)} d="M240 ${centers[centers.length - 1] + 8} V230"/>`;
+        } else {
+          const branchX = [188, 292];
+          const contactY = 174;
+          markup += `<path ${wire(flow)} d="M240 140 V137 H${branchX[1]} M${branchX[0]} 137 H240"/>`;
+          markup += `<path ${wire(flow)} d="M${branchX[0]} 214 H240 M240 214 H${branchX[1]} M240 214 V230"/>`;
+          branchX.forEach((x, index) => {
+            const branchLive = flow && values[index] === 1;
+            markup += `<path ${wire(branchLive)} d="M${x} 137 V166 M${x} 182 V214"/>`;
+            markup += `<circle class="junction${flow ? " live" : ""}" cx="${x}" cy="137" r="2.5"/>`;
+            markup += `<circle class="junction${branchLive ? " live" : ""}" cx="${x}" cy="214" r="2.5"/>`;
+            markup += drawContact(x, contactY, ["A", "B"][index], values[index]);
+          });
+        }
+      }
+
+      markup += `<path ${wire(sharedFlow)} d="M240 230 H80"/>`;
+      markup += `<path class="wire" d="M228 230 H252 M232 235 H248 M236 240 H244"/>`;
+      markup += `<text class="small" x="257" y="239">GND</text>`;
+      svg.innerHTML = markup;
+      svg.setAttribute("aria-label", `${gate.name} switch network; inputs ${values.join(", ")}; output ${Number(Boolean(output))}; LED ${output ? "on" : "off"}`);
+    }
+
+    function renderGate(gate) {
+      const values = inputState[gate.id];
+      const output = Number(Boolean(gate.evaluate(values)));
+      values.forEach((value, index) => {
+        const button = document.getElementById(`${gate.id}-switch-${index}`);
+        button.setAttribute("aria-checked", value ? "true" : "false");
+        document.getElementById(`${gate.id}-input-value-${index}`).textContent = String(value);
+      });
+      document.getElementById(`${gate.id}-led`).classList.toggle("on", Boolean(output));
+      const outputText = document.getElementById(`${gate.id}-output`);
+      outputText.textContent = String(output);
+      outputText.classList.toggle("on", Boolean(output));
+      renderSchematic(gate, values, output);
+
+      const rowIndex = values.reduce((number, value) => (number << 1) | value, 0);
+      for (let index = 0; index < (1 << gate.inputs); index += 1) {
+        const row = document.getElementById(`${gate.id}-row-${index}`);
+        const current = index === rowIndex;
+        row.classList.toggle("current", current);
+        if (current) row.setAttribute("aria-current", "true");
+        else row.removeAttribute("aria-current");
+      }
+    }
+
+    document.getElementById("reset-all").addEventListener("click", () => {
+      gateConfigs.forEach((gate) => {
+        inputState[gate.id].fill(0);
+        renderGate(gate);
+      });
+    });
+
+    gateConfigs.forEach(buildCard);
+
+    function showPage(gateId) {
+      const activeIndex = gateConfigs.findIndex((gate) => gate.id === gateId);
+      const activeGate = gateConfigs[activeIndex];
+      gateConfigs.forEach((gate) => {
+        document.querySelector(`.gate-card[data-gate="${gate.id}"]`).hidden = gate.id !== gateId;
+        const link = document.querySelector(`.gate-nav-link[href="#${gate.id}"]`);
+        if (gate.id === gateId) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
+      document.title = `${activeGate.name} | Switch Logic Circuits`;
+      document.getElementById("page-count").textContent = `Page ${activeIndex + 1} of ${gateConfigs.length} · ${activeGate.name}`;
+      document.getElementById("previous-page").disabled = activeIndex === 0;
+      document.getElementById("next-page").disabled = activeIndex === gateConfigs.length - 1;
+    }
+
+    function syncPageFromHash() {
+      const requestedId = window.location.hash.slice(1).toLowerCase();
+      const selectedGate = gateConfigs.find((gate) => gate.id === requestedId);
+      if (selectedGate) {
+        showPage(selectedGate.id);
+      } else {
+        showPage(gateConfigs[0].id);
+        if (window.location.hash !== `#${gateConfigs[0].id}`) window.location.hash = gateConfigs[0].id;
+      }
+    }
+
+    document.getElementById("previous-page").addEventListener("click", () => {
+      const index = gateConfigs.findIndex((gate) => gate.id === window.location.hash.slice(1).toLowerCase());
+      if (index > 0) window.location.hash = gateConfigs[index - 1].id;
+    });
+    document.getElementById("next-page").addEventListener("click", () => {
+      const index = gateConfigs.findIndex((gate) => gate.id === window.location.hash.slice(1).toLowerCase());
+      if (index >= 0 && index < gateConfigs.length - 1) window.location.hash = gateConfigs[index + 1].id;
+    });
+    window.addEventListener("hashchange", syncPageFromHash);
+    syncPageFromHash();
+  </script>
+</body>
+</html>

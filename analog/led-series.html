@@ -1,0 +1,287 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LED in Series | SPICEGRID</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080B20;color:#F4F7FF;font-family:Arial,sans-serif}
+.navbar{display:flex;justify-content:space-between;align-items:center;padding:18px 5%;background:#10152D;border-bottom:1px solid #29365C;gap:15px;flex-wrap:wrap}
+.logo{font-size:23px;font-weight:bold;color:white;text-decoration:none}
+.logo span{color:#00D9FF}
+.navbar nav{display:flex;gap:20px;flex-wrap:wrap}
+.navbar nav a{color:#C5CEE5;text-decoration:none;font-size:14px}
+.navbar nav a:hover{color:#00D9FF}
+.container{max-width:1150px;margin:auto;padding:30px 20px 70px}
+.heading{text-align:center;margin:25px 0 35px}
+.eyebrow{color:#00D9FF;letter-spacing:3px;font-size:12px;font-weight:bold}
+h1{font-size:clamp(30px,5vw,46px);margin:12px 0;background:linear-gradient(90deg,#00D9FF,#A855F7,#FF4FA3);background-clip:text;-webkit-background-clip:text;color:transparent}
+.subtitle{color:#AAB5D0;line-height:1.6}
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:22px}
+.panel{background:linear-gradient(145deg,#151D3B,#10152D);border:1px solid #29365C;border-radius:17px;padding:23px;margin-bottom:22px}
+.panel h2{font-size:20px;margin:0 0 20px}
+.circuit-wrap{background:#090F25;border:1px solid #29365C;border-radius:13px;padding:12px;overflow:hidden}
+svg{width:100%;height:auto;display:block}
+.wire{stroke:#8495B8;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.current-path{stroke:#00D9FF;stroke-width:2.5;stroke-dasharray:8 12;fill:none;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-40}}
+.resistor{fill:#202D50;stroke:#A855F7;stroke-width:2.5;rx:7}
+.component-text{fill:#fff;font-size:13px;font-weight:bold;text-anchor:middle}
+.small-text{fill:#AAB5D0;font-size:11px;text-anchor:middle}
+.battery{stroke:#00D9FF;stroke-width:4;stroke-linecap:round}
+.led{stroke:#FF4FA3;stroke-width:2.5;fill:#251B42}
+.led.on{fill:#FF4FA3;filter:drop-shadow(0 0 9px #FF4FA3)}
+.control{margin:18px 0}
+.control label{display:flex;justify-content:space-between;gap:10px;color:#DCE5FA;font-size:14px;margin-bottom:9px;align-items:center}
+.control input{width:100%;accent-color:#00D9FF}
+input[type=number]{background:#090F25;color:white;border:1px solid #405078;border-radius:8px;padding:10px;width:105px;font-size:14px}
+select{background:#090F25;color:white;border:1px solid #405078;border-radius:8px;padding:10px;font-size:14px}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.metric{background:#090F25;border:1px solid #29365C;padding:15px;border-radius:12px}
+.metric span{display:block;color:#9BAAC8;font-size:12px;margin-bottom:8px}
+.metric strong{font-size:21px;color:#00D9FF}
+.metric small{color:#9BAAC8}
+.formula{background:#090F25;border-left:3px solid #A855F7;padding:14px;border-radius:8px;color:#DCE5FA;line-height:1.8;margin:12px 0;overflow-wrap:anywhere}
+.explanation{color:#B6C2DE;font-size:14px;line-height:1.7}
+.status{font-weight:bold;line-height:1.6}
+.status.on{color:#B6FF4A}
+.status.off{color:#FF8DAE}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:380px}
+th,td{text-align:center;padding:12px;border-bottom:1px solid #29365C;font-size:13px}
+th{color:#00D9FF}
+td{color:#DCE5FA}
+footer{text-align:center;padding:22px;color:#8792B0;border-top:1px solid #29365C}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
+@media(max-width:450px){.container{padding:20px 12px}.panel{padding:16px}.metrics{grid-template-columns:1fr 1fr}.metric strong{font-size:17px}}
+</style>
+</head>
+<body>
+
+<header class="navbar">
+<a href="../index.html" class="logo">SPICEGRID</a>
+<nav>
+<a href="../index.html">Home</a>
+<a href="index.html">Analog Lab</a>
+<a href="../digital/index.html">Digital Lab</a>
+</nav>
+</header>
+
+<main class="container">
+<section class="heading">
+<p class="eyebrow">ANALOG ELECTRONICS - EXPERIMENT</p>
+<h1>LED in Series</h1>
+<p class="subtitle">Study how LEDs connected in series share the same current and how a current-limiting resistor protects the circuit.</p>
+</section>
+
+<div class="layout">
+<div>
+<section class="panel">
+<h2><span style="color:#00D9FF">01.</span> Interactive Circuit</h2>
+<div class="circuit-wrap">
+<svg viewBox="0 0 700 340" role="img" aria-label="DC supply, series resistor and LEDs connected in one path">
+<path class="wire" d="M110 85 H205 M305 85 H355 M410 85 H470 M525 85 H590 V260 H110 V85"/>
+<path class="wire" d="M110 85 V140 M110 205 V260"/>
+<line class="battery" x1="82" y1="140" x2="138" y2="140"/>
+<line class="battery" x1="96" y1="205" x2="124" y2="205"/>
+<text class="component-text" x="110" y="126">+</text>
+<text class="component-text" x="110" y="226">&minus;</text>
+<text class="small-text" x="110" y="285">DC Supply</text>
+<text class="component-text" id="svgVoltage" x="110" y="307">12 V</text>
+
+<rect class="resistor" x="205" y="65" width="100" height="40"/>
+<text class="component-text" x="255" y="90">R</text>
+<text class="small-text" id="svgR" x="255" y="125">330 &Omega;</text>
+
+<g id="ledGroup">
+<circle class="led on" cx="380" cy="85" r="20"/>
+<path d="M370 85 L390 85 M380 75 L380 95" stroke="#fff" stroke-width="2"/>
+<path d="M394 65 L405 54 M398 76 L410 65" stroke="#FF4FA3" stroke-width="2"/>
+<circle class="led on" cx="495" cy="85" r="20"/>
+<path d="M485 85 L505 85 M495 75 L495 95" stroke="#fff" stroke-width="2"/>
+<path d="M509 65 L520 54 M513 76 L525 65" stroke="#FF4FA3" stroke-width="2"/>
+</g>
+
+<path id="currentPath" class="current-path" d="M145 85 H590 V260 H110 V85"/>
+<text class="small-text" x="255" y="165">Current-limiting</text>
+<text class="small-text" x="255" y="182">resistor</text>
+<text class="small-text" x="440" y="165">Series LEDs</text>
+<text class="small-text" x="440" y="184" id="svgLedCount">2 LEDs</text>
+<text class="small-text" x="350" y="300">Single current path</text>
+</svg>
+</div>
+<p class="explanation">All LEDs are connected in one path. The same current passes through every LED. A series resistor limits the current to a suitable value.</p>
+</section>
+
+<section class="panel">
+<h2><span style="color:#00D9FF">02.</span> Circuit Controls</h2>
+
+<div class="control">
+<label for="voltage">Supply Voltage (V) <input type="number" id="voltage" min="1" max="24" step="0.5" value="12"></label>
+<input type="range" id="voltageRange" min="1" max="24" step="0.5" value="12">
+</div>
+
+<div class="control">
+<label for="resistance">Series Resistor (&Omega;) <input type="number" id="resistance" min="10" max="2200" step="10" value="330"></label>
+<input type="range" id="resistanceRange" min="10" max="2200" step="10" value="330">
+</div>
+
+<div class="control">
+<label for="vf">Forward Voltage per LED (V) <input type="number" id="vf" min="1" max="3.5" step="0.1" value="2"></label>
+<input type="range" id="vfRange" min="1" max="3.5" step="0.1" value="2">
+</div>
+
+<div class="control">
+<label for="count">Number of LEDs</label>
+<select id="count">
+<option value="1">1 LED</option>
+<option value="2" selected>2 LEDs</option>
+<option value="3">3 LEDs</option>
+<option value="4">4 LEDs</option>
+</select>
+</div>
+<p class="explanation">This is an idealized LED model using a constant forward-voltage approximation. Actual LED characteristics vary with current and temperature.</p>
+</section>
+</div>
+
+<div>
+<section class="panel">
+<h2><span style="color:#00D9FF">03.</span> Live Results</h2>
+<div class="metrics">
+<div class="metric"><span>Total LED Voltage</span><strong id="ledVoltage">4 V</strong><small>VLED = n &times; Vf</small></div>
+<div class="metric"><span>Resistor Voltage</span><strong id="resVoltage">8 V</strong><small>VR = Vs &minus; VLED</small></div>
+<div class="metric"><span>Series Current</span><strong id="current">24.24 mA</strong><small>I = VR / R</small></div>
+<div class="metric"><span>Resistor Power</span><strong id="power">0.194 W</strong><small>PR = I&sup2;R</small></div>
+<div class="metric"><span>LED Power (total)</span><strong id="ledPower">0.097 W</strong><small>PLED = VLED &times; I</small></div>
+<div class="metric"><span>LED Condition</span><strong id="ledCondition">ON</strong><small id="conditionNote">Forward biased</small></div>
+</div>
+<p id="status" class="status on">âœ“ LEDs are conducting in the idealized model.</p>
+</section>
+
+<section class="panel">
+<h2><span style="color:#00D9FF">04.</span> Voltage Distribution</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Component</th><th>Voltage</th><th>Current</th><th>Power</th></tr></thead>
+<tbody>
+<tr><td>Resistor</td><td id="tableVR">8 V</td><td id="tableIR">24.24 mA</td><td id="tablePR">0.194 W</td></tr>
+<tr><td>LEDs (total)</td><td id="tableVL">4 V</td><td id="tableIL">24.24 mA</td><td id="tablePL">0.097 W</td></tr>
+</tbody>
+</table>
+</div>
+<div class="formula">
+<strong>Kirchhoff's Voltage Law</strong><br>
+Supply voltage = Resistor drop + LED drops<br>
+<span id="kvl">12 V = 8 V + 4 V</span>
+</div>
+</section>
+
+<section class="panel">
+<h2><span style="color:#00D9FF">05.</span> Theory & Formulae</h2>
+<div class="formula"><strong>Total LED Voltage</strong><br>VLED = n &times; Vf</div>
+<div class="formula"><strong>Resistor Voltage</strong><br>VR = Vs &minus; VLED</div>
+<div class="formula"><strong>Series Current</strong><br>I = (Vs &minus; nVf) / R</div>
+<div class="formula"><strong>Resistor Power</strong><br>PR = I&sup2;R</div>
+<p class="explanation">If the supply voltage is lower than the total forward voltage of the LEDs, the idealized model shows no forward current. Increasing the series resistance reduces the current. The same current flows through each LED in the series chain.</p>
+</section>
+</div>
+</div>
+</main>
+
+<footer>SPICEGRID (c) 2026 | LED in Series Simulator</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+function fmt(n,d=3){return Number(n.toFixed(d)).toString()}
+
+function update(){
+    const Vs=Math.min(24,Math.max(1,Number($("voltage").value)||1));
+    const R=Math.min(2200,Math.max(10,Number($("resistance").value)||10));
+    const Vf=Math.min(3.5,Math.max(1,Number($("vf").value)||1));
+    const count=Number($("count").value);
+    $("voltage").value=Vs;
+    $("resistance").value=R;
+    $("vf").value=Vf;
+    $("voltageRange").value=Vs;
+    $("resistanceRange").value=R;
+    $("vfRange").value=Vf;
+
+    const Vled=count*Vf;
+    const available=Vs-Vled;
+    const conducting=available>0;
+    const Vr=conducting?available:0;
+    const I=conducting?Vr/R:0;
+    const Pr=I*I*R;
+    const Pled=Vled*I;
+
+    $("ledVoltage").textContent=fmt(Vled,2)+" V";
+    $("resVoltage").textContent=fmt(Vr,3)+" V";
+    $("current").textContent=fmt(I*1000,3)+" mA";
+    $("power").textContent=fmt(Pr,4)+" W";
+    $("ledPower").textContent=fmt(Pled,4)+" W";
+    $("ledCondition").textContent=conducting?"ON":"OFF";
+    $("conditionNote").textContent=conducting?"Forward conducting":"Insufficient supply voltage";
+
+    $("svgVoltage").textContent=fmt(Vs,2)+" V";
+    $("svgR").textContent=fmt(R,2)+" &Omega;";
+    $("svgLedCount").textContent=count+" LED"+(count>1?"s":"");
+
+    $("tableVR").textContent=fmt(Vr,3)+" V";
+    $("tableIR").textContent=fmt(I*1000,3)+" mA";
+    $("tablePR").textContent=fmt(Pr,4)+" W";
+    $("tableVL").textContent=fmt(Vled,3)+" V";
+    $("tableIL").textContent=fmt(I*1000,3)+" mA";
+    $("tablePL").textContent=fmt(Pled,4)+" W";
+    $("kvl").textContent=fmt(Vs,3)+" V = "+fmt(Vr,3)+" V + "+fmt(Vled,3)+" V";
+
+    const status=$("status");
+    status.className="status "+(conducting?"on":"off");
+    status.textContent=conducting
+        ?"âœ“ LEDs are conducting in the idealized model. Current is the same through every LED."
+        :"âš  LEDs are OFF in this model: the supply voltage is not greater than the total LED forward voltage.";
+
+    const group=$("ledGroup");
+    group.innerHTML="";
+    const positions=count===1?[437]:count===2?[380,495]:count===3?[350,437,524]:[325,398,472,545];
+    positions.forEach((x,index)=>{
+        const circle=document.createElementNS("http://www.w3.org/2000/svg","circle");
+        circle.setAttribute("cx",x);
+        circle.setAttribute("cy",85);
+        circle.setAttribute("r",18);
+        circle.setAttribute("class","led"+(conducting?" on":""));
+        group.appendChild(circle);
+
+        const bar=document.createElementNS("http://www.w3.org/2000/svg","path");
+        bar.setAttribute("d",`M${x-9} 85 L${x+9} 85 M${x} 76 L${x} 94`);
+        bar.setAttribute("stroke","#fff");
+        bar.setAttribute("stroke-width","2");
+        group.appendChild(bar);
+
+        if(conducting){
+            const rays=document.createElementNS("http://www.w3.org/2000/svg","path");
+            rays.setAttribute("d",`M${x+14} 65 l9 -9 M${x+19} 75 l10 -9`);
+            rays.setAttribute("stroke","#FF4FA3");
+            rays.setAttribute("stroke-width","2");
+            group.appendChild(rays);
+        }
+    });
+    $("currentPath").style.opacity=conducting?"1":"0.15";
+}
+
+["voltage","resistance","vf"].forEach(id=>{
+    $(id).addEventListener("input",update);
+    $(id+"Range").addEventListener("input",()=>{
+        $(id).value=$(id+"Range").value;
+        update();
+    });
+});
+$("count").addEventListener("change",update);
+update();
+</script>
+</body>
+</html>
+
+

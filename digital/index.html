@@ -1,0 +1,520 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Digital Laboratory | SPICEGRID</title>
+<link rel="stylesheet" href="../css/style.css">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+.digital-page {
+    max-width: 1250px;
+    margin: auto;
+    padding: 45px 25px 80px;
+}
+
+/* HERO */
+.digital-hero {
+    position: relative;
+    padding: 65px 45px;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background:
+        radial-gradient(circle at 85% 30%, rgba(255,79,163,.16), transparent 35%),
+        linear-gradient(120deg, var(--bg2), var(--surface));
+    overflow: hidden;
+    margin-bottom: 65px;
+}
+
+.digital-hero::after {
+    content: "1010";
+    position: absolute;
+    right: 45px;
+    top: 35px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(70px, 12vw, 150px);
+    font-weight: 800;
+    letter-spacing: 8px;
+    color: rgba(255,79,163,.09);
+    pointer-events: none;
+}
+
+.digital-hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 700px;
+}
+
+.digital-hero .eyebrow {
+    color: var(--pink);
+    letter-spacing: 3px;
+    font-weight: 700;
+    font-size: 12px;
+}
+
+.digital-hero h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(32px, 5vw, 55px);
+    line-height: 1.2;
+    margin: 20px 0;
+}
+
+.digital-hero h1 span {
+    color: var(--pink);
+}
+
+.digital-hero p {
+    color: var(--muted);
+    line-height: 1.8;
+    max-width: 620px;
+    font-size: 15px;
+}
+
+.hero-actions {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+}
+
+.hero-actions a {
+    display: inline-block;
+    padding: 13px 22px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 800;
+    transition: .25s;
+}
+
+.primary-action {
+    background: var(--pink);
+    color: white;
+    box-shadow: 0 4px 0 #b92770;
+}
+
+.secondary-action {
+    border: 1px solid var(--border);
+    color: var(--text);
+    background: var(--surface2);
+}
+
+.hero-actions a:hover {
+    transform: translateY(-3px);
+}
+
+/* SECTION HEADING */
+.digital-heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.digital-heading .eyebrow {
+    color: var(--pink);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+.digital-heading h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(24px, 4vw, 36px);
+    margin: 13px 0;
+}
+
+.digital-heading p {
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+/* EXPERIMENT CARDS */
+.digital-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+}
+
+.digital-card {
+    position: relative;
+    padding: 30px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--card-bg);
+    overflow: hidden;
+    transition: .3s ease;
+}
+
+.digital-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, var(--pink), var(--violet));
+}
+
+.digital-card:hover {
+    transform: translateY(-7px);
+    border-color: var(--pink);
+    box-shadow: 0 14px 35px rgba(255,79,163,.12);
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.card-icon {
+    width: 53px;
+    height: 53px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: rgba(255,79,163,.10);
+    border: 1px solid rgba(255,79,163,.25);
+    color: var(--pink);
+    font-size: 25px;
+}
+
+.card-tag {
+    color: var(--pink);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.card-number {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 23px;
+    font-weight: 800;
+    color: var(--soft-text);
+    opacity: .7;
+}
+
+.digital-card h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 19px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+.digital-card p {
+    color: var(--muted);
+    line-height: 1.8;
+    font-size: 14px;
+    min-height: 76px;
+}
+
+.card-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.card-type {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.card-link {
+    display: inline-block;
+    padding: 11px 17px;
+    border-radius: 8px;
+    background: var(--pink);
+    color: white;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 4px 0 #b92770;
+    transition: .2s;
+}
+
+.card-link:hover {
+    transform: translateY(-3px);
+}
+
+/* BOTTOM INFO */
+.digital-info {
+    margin-top: 60px;
+    padding: 35px;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    background: linear-gradient(120deg, rgba(255,79,163,.08), rgba(168,85,247,.08));
+    text-align: center;
+}
+
+.digital-info h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 23px;
+    margin-bottom: 12px;
+}
+
+.digital-info p {
+    color: var(--muted);
+    line-height: 1.8;
+    font-size: 14px;
+}
+
+.digital-back {
+    display: inline-block;
+    margin-bottom: 25px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.digital-back:hover {
+    color: var(--pink);
+}
+
+/* RESPONSIVE */
+@media(max-width: 750px) {
+    .digital-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .digital-hero {
+        padding: 40px 25px;
+    }
+
+    .digital-hero::after {
+        opacity: .4;
+        right: 10px;
+    }
+
+    .digital-card p {
+        min-height: auto;
+    }
+}
+
+@media(max-width: 450px) {
+    .digital-page {
+        padding: 25px 15px 55px;
+    }
+
+    .digital-card {
+        padding: 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+<header class="navbar">
+    <a href="../index.html" class="logo">&#9889; SPICEGRID</a>
+
+    <nav>
+        <a href="../index.html">Home</a>
+        <a href="../analog/index.html">Analog Lab</a>
+        <a href="index.html" class="active">Digital Lab</a>
+        <a href="../simulation.html">Simulation</a>
+    </nav>
+</header>
+
+<main class="digital-page">
+
+    <a href="../index.html" class="digital-back">
+        &#8592; Back to SPICEGRID Home
+    </a>
+
+    <!-- HERO -->
+    <section class="digital-hero">
+        <div class="digital-hero-content">
+
+            <span class="eyebrow">
+                DIGITAL ELECTRONICS · VIRTUAL LABORATORY
+            </span>
+
+            <h1>
+                Digital <span>Laboratory</span>
+            </h1>
+
+            <p>
+                Explore the fundamentals of digital electronics through
+                interactive logic circuits. Experiment with switches,
+                transistors, Boolean expressions, Karnaugh maps and
+                universal logic gates.
+            </p>
+
+            <div class="hero-actions">
+                <a href="#experiments" class="primary-action">
+                    EXPLORE EXPERIMENTS &#8594;
+                </a>
+
+                <a href="../simulation.html" class="secondary-action">
+                    ALL SIMULATIONS
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- EXPERIMENTS -->
+    <section id="experiments">
+
+        <div class="digital-heading">
+            <span class="eyebrow">DIGITAL EXPERIMENTS</span>
+            <h2>Explore Your Experiments</h2>
+            <p>
+                Select an experiment to enter its interactive
+                simulation environment.
+            </p>
+        </div>
+
+        <div class="digital-grid">
+
+            <!-- EXPERIMENT 01 -->
+            <article class="digital-card">
+
+                <div class="card-top">
+                    <div class="card-icon">&#9889;</div>
+                    <span class="card-number">01</span>
+                </div>
+
+                <span class="card-tag">EXPERIMENT 01</span>
+
+                <h3>Logic Gates Using Switches</h3>
+
+                <p>
+                    Implement basic logic functions using switches,
+                    resistors and LEDs. Explore input combinations
+                    and verify the corresponding logic outputs.
+                </p>
+
+                <div class="card-bottom">
+                    <span class="card-type">SWITCH-BASED LOGIC</span>
+                    <a class="card-link" href="logic-switches.html">
+                        OPEN EXPERIMENT &#8594;
+                    </a>
+                </div>
+
+            </article>
+
+            <!-- EXPERIMENT 02 -->
+            <article class="digital-card">
+
+                <div class="card-top">
+                    <div class="card-icon">&#9881;</div>
+                    <span class="card-number">02</span>
+                </div>
+
+                <span class="card-tag">EXPERIMENT 02</span>
+
+                <h3>Transistor Logic Gates</h3>
+
+                <p>
+                    Understand transistor-based logic gate
+                    implementation and explore base resistance
+                    calculations through interactive circuits.
+                </p>
+
+                <div class="card-bottom">
+                    <span class="card-type">TRANSISTOR LOGIC</span>
+                    <a class="card-link" href="transistor-gates.html">
+                        OPEN EXPERIMENT &#8594;
+                    </a>
+                </div>
+
+            </article>
+
+            <!-- EXPERIMENT 03 -->
+            <article class="digital-card">
+
+                <div class="card-top">
+                    <div class="card-icon">&#8721;</div>
+                    <span class="card-number">03</span>
+                </div>
+
+                <span class="card-tag">EXPERIMENT 03</span>
+
+                <h3>3-Variable Karnaugh Map</h3>
+
+                <p>
+                    Simplify three-variable Boolean expressions
+                    using Karnaugh maps and implement the
+                    simplified functions using logic ICs.
+                </p>
+
+                <div class="card-bottom">
+                    <span class="card-type">BOOLEAN SIMPLIFICATION</span>
+                    <a class="card-link" href="logic-ics.html">
+                        OPEN EXPERIMENT &#8594;
+                    </a>
+                </div>
+
+            </article>
+
+            <!-- EXPERIMENT 04 -->
+            <article class="digital-card">
+
+                <div class="card-top">
+                    <div class="card-icon">&#9638;</div>
+                    <span class="card-number">04</span>
+                </div>
+
+                <span class="card-tag">EXPERIMENT 04</span>
+
+                <h3>4-Variable Boolean Logic Lab</h3>
+
+                <p>
+                    Simplify and implement four-variable Boolean
+                    functions using universal logic gates and
+                    explore digital logic implementation.
+                </p>
+
+                <div class="card-bottom">
+                    <span class="card-type">UNIVERSAL GATE LOGIC</span>
+                    <a class="card-link" href="universal-gates.html">
+                        OPEN EXPERIMENT &#8594;
+                    </a>
+                </div>
+
+            </article>
+
+        </div>
+    </section>
+
+    <!-- INFO -->
+    <section class="digital-info">
+        <h2>Learn. Design. Verify.</h2>
+
+        <p>
+            Build your understanding of digital electronics by
+            exploring circuit behaviour, testing logic combinations
+            and observing simulation results.
+            Practice at your own pace with SPICEGRID.
+        </p>
+    </section>
+
+</main>
+
+<footer>
+    <p><strong>&#9889; SPICEGRID</strong> | Virtual Electronics Laboratory</p>
+    <p style="font-size:12px;margin-top:8px;">
+        Learn &middot; Experiment &middot; Simulate &middot; Innovate
+    </p>
+</footer>
+
+</body>
+</html>

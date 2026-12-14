@@ -1,0 +1,662 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shunt Clipper | SPICEGRID</title>
+<link rel="stylesheet" href="../css/style.css">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b20;color:#f3f6ff;font-family:Arial,sans-serif}
+.page{max-width:1200px;margin:auto;padding:28px 20px}
+h1{color:#00d9ff;margin-bottom:8px}
+.subtitle{color:#aab5d0;margin-bottom:25px}
+.panel{background:#111832;border:1px solid #29365d;border-radius:14px;padding:20px;margin-bottom:20px}
+h2{font-size:19px;color:#00d9ff;margin-top:0}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px}
+.control label{display:block;color:#cbd5f1;margin-bottom:8px;font-size:14px}
+.control input,.control select{width:100%;padding:10px;background:#080f27;border:1px solid #425078;border-radius:7px;color:white}
+.value{color:#00d9ff;font-weight:bold}
+button{background:#00d9ff;color:#071020;border:0;border-radius:7px;padding:10px 18px;font-weight:bold;cursor:pointer}
+.diagram{width:100%;max-width:750px;display:block;margin:auto}
+.diagram text{font-family:Arial,sans-serif;fill:#f3f6ff;font-size:13px}
+.wire{stroke:#00d9ff;stroke-width:3;fill:none;stroke-linecap:round}
+.component{stroke:#f3f6ff;stroke-width:2.5;fill:none}
+.node{fill:#00d9ff}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.metric{background:#080f27;border:1px solid #29365d;padding:15px;border-radius:9px}
+.metric small{display:block;color:#aab5d0;margin-bottom:8px}
+.metric strong{color:#b6ff4a;font-size:19px}
+.graph-wrap{width:100%;overflow-x:auto}
+canvas{display:block;width:100%;min-width:650px;height:380px;background:#080f27;border:1px solid #29365d;border-radius:9px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:400px}
+th,td{padding:10px;text-align:center;border-bottom:1px solid #29365d}
+th{color:#00d9ff}
+.note{color:#aab5d0;line-height:1.6;font-size:14px}
+@media(max-width:600px){
+.page{padding:16px 12px}
+.panel{padding:14px}
+}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<h1>Shunt Clipper Circuit</h1>
+<p class="subtitle">Study positive and negative shunt clipping with adjustable DC bias and input waveform.</p>
+
+<div class="panel">
+<h2>Circuit Diagram</h2>
+
+<svg class="diagram" viewBox="0 0 700 370">
+
+<!-- AC input -->
+<circle cx="85" cy="170" r="35" class="component"/>
+<path d="M65 170 Q75 150 85 170 T105 170"
+stroke="#b6ff4a" stroke-width="2" fill="none"/>
+<text x="85" y="225" text-anchor="middle">AC Input</text>
+<text x="85" y="242" text-anchor="middle" id="inputLabel">10 V peak</text>
+
+<!-- Input top wire -->
+<path d="M85 135 V90 H190" class="wire"/>
+
+<!-- Series resistor RL -->
+<path d="M190 90 L202 75 L220 105 L238 75 L256 105 L274 75 L292 105 L310 90 H455"
+class="component"/>
+<text x="250" y="57" text-anchor="middle">RL</text>
+
+<!-- Output node -->
+<circle cx="455" cy="90" r="5" class="node"/>
+<path d="M455 90 H570" class="wire"/>
+<text x="465" y="72">Output node</text>
+
+<!-- Output voltage marker -->
+<path d="M570 90 V300" stroke="#b6ff4a" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="590" y="190" fill="#b6ff4a">Vo</text>
+
+<!-- Shunt branch -->
+<path d="M455 90 H570 V140" class="wire"/>
+
+<!-- Positive clip diode: anode at top, cathode at bottom -->
+<path id="diodeTriangle"
+d="M550 145 L590 145 L570 180 Z"
+fill="#00d9ff" stroke="#00d9ff" stroke-width="2"/>
+
+<path id="diodeBar"
+d="M550 184 H590"
+stroke="#f3f6ff" stroke-width="4"/>
+
+<path d="M570 184 V220" class="wire"/>
+
+<!-- Bias battery -->
+<g id="biasBattery">
+<path id="batteryLong" d="M545 235 H595" class="component" stroke-width="4"/>
+<path id="batteryShort" d="M555 250 H585" class="component"/>
+<text x="610" y="242" id="biasLabel">2 V</text>
+<text x="570" y="275" text-anchor="middle" id="polarityLabel">+ DC</text>
+</g>
+
+<!-- Direct connection when no bias -->
+<path id="noBiasWire" d="M570 220 V310" class="wire" style="display:none"/>
+
+<!-- Return path -->
+<path d="M85 205 V310 H570" class="wire"/>
+<circle cx="570" cy="90" r="5" class="node"/>
+<circle cx="570" cy="310" r="5" class="node"/>
+
+<text x="325" y="345" text-anchor="middle">Common return</text>
+
+</svg>
+
+<p class="note">
+The input signal passes through the series resistor RL. The diode is connected in parallel with the output path. When it becomes forward biased, it conducts and clips the selected portion of the waveform.
+</p>
+</div>
+
+<div class="panel">
+<h2>Simulation Controls</h2>
+
+<div class="controls">
+
+<div class="control">
+<label>Clipper Type</label>
+<select id="type">
+<option value="positive">Positive Shunt Clipper</option>
+<option value="negative">Negative Shunt Clipper</option>
+</select>
+</div>
+
+<div class="control">
+<label>DC Bias</label>
+<select id="bias">
+<option value="none">No Bias</option>
+<option value="positive">Positive Bias</option>
+<option value="negative">Negative Bias</option>
+</select>
+</div>
+
+<div class="control">
+<label>Bias Voltage: <span class="value" id="biasVal">2 V</span></label>
+<input id="biasVoltage" type="range" min="0" max="10" step="0.5" value="2">
+</div>
+
+<div class="control">
+<label>Input Peak Voltage: <span class="value" id="ampVal">10 V</span></label>
+<input id="amplitude" type="range" min="2" max="20" step="1" value="10">
+</div>
+
+<div class="control">
+<label>Frequency: <span class="value" id="freqVal">50 Hz</span></label>
+<input id="frequency" type="range" min="10" max="100" step="5" value="50">
+</div>
+
+<div class="control">
+<label>Series Resistance: <span class="value" id="resVal">1 k&Omega;</span></label>
+<input id="resistance" type="range" min="1" max="100" step="1" value="1">
+</div>
+
+</div>
+
+<br>
+<button type="button" onclick="updateSimulation()">Update Simulation</button>
+</div>
+
+<div class="panel">
+<h2>Output Readings</h2>
+
+<div class="metrics">
+<div class="metric"><small>Input Peak</small><strong id="inputPeak">10 V</strong></div>
+<div class="metric"><small>Output Maximum</small><strong id="maxOutput">--</strong></div>
+<div class="metric"><small>Output Minimum</small><strong id="minOutput">--</strong></div>
+<div class="metric"><small>Output Peak-to-Peak</small><strong id="vpp">--</strong></div>
+<div class="metric"><small>Positive Clip Level</small><strong id="positiveClip">--</strong></div>
+<div class="metric"><small>Negative Clip Level</small><strong id="negativeClip">--</strong></div>
+<div class="metric"><small>Maximum Diode Current</small><strong id="diodeCurrent">--</strong></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Input and Output Waveforms</h2>
+<div class="graph-wrap">
+<canvas id="scope" width="1000" height="420"></canvas>
+</div>
+<p class="note">
+Yellow: Input waveform. Cyan: Output waveform. Green dashed line: Clipping reference level.
+</p>
+</div>
+
+<div class="panel">
+<h2>Waveform Calculation Table</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Angle</th>
+<th>Input (V)</th>
+<th>Output (V)</th>
+<th>Diode State</th>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+</div>
+</div>
+
+<div class="panel">
+<h2>Working Principle</h2>
+<p class="note" id="principle"></p>
+<p class="note">
+This is an ideal educational model using an approximate 0.7 V silicon diode drop. The calculated diode current is an estimate based on the series resistor. Detailed diode characteristics and transient effects are not simulated.
+</p>
+</div>
+
+</div>
+
+<script>
+"use strict";
+
+const DIODE_DROP = 0.7;
+
+const typeEl = document.getElementById("type");
+const biasEl = document.getElementById("bias");
+const biasVoltageEl = document.getElementById("biasVoltage");
+const amplitudeEl = document.getElementById("amplitude");
+const frequencyEl = document.getElementById("frequency");
+const resistanceEl = document.getElementById("resistance");
+
+function getSettings() {
+    const type = typeEl.value;
+    const bias = biasEl.value;
+
+    const B = bias === "none"
+        ? 0
+        : Number(biasVoltageEl.value);
+
+    const A = Number(amplitudeEl.value);
+    const frequency = Number(frequencyEl.value);
+    const resistance = Number(resistanceEl.value);
+
+    const signedBias = bias === "positive"
+        ? B
+        : bias === "negative"
+            ? -B
+            : 0;
+
+    // Positive clipper: diode conducts when output exceeds
+    // the reference by one diode drop.
+    //
+    // Negative clipper: diode conducts when output falls
+    // below the reference by one diode drop.
+
+    const clippingLevel = type === "positive"
+        ? signedBias + DIODE_DROP
+        : signedBias - DIODE_DROP;
+
+    return {
+        type,
+        bias,
+        B,
+        A,
+        frequency,
+        resistance,
+        signedBias,
+        clippingLevel
+    };
+}
+
+function calculateOutput(angle, s) {
+    const radians = angle * Math.PI / 180;
+    const input = s.A * Math.sin(radians);
+
+    let output = input;
+    let diodeOn = false;
+
+    if (s.type === "positive") {
+        if (input > s.clippingLevel) {
+            output = s.clippingLevel;
+            diodeOn = true;
+        }
+    } else {
+        if (input < s.clippingLevel) {
+            output = s.clippingLevel;
+            diodeOn = true;
+        }
+    }
+
+    return {
+        input,
+        output,
+        diodeOn
+    };
+}
+
+function updateLabels(s) {
+    document.getElementById("biasVal").textContent =
+        s.B.toFixed(1) + " V";
+
+    document.getElementById("ampVal").textContent =
+        s.A.toFixed(1) + " V";
+
+    document.getElementById("freqVal").textContent =
+        s.frequency + " Hz";
+
+    document.getElementById("resVal").textContent =
+        s.resistance + " k&Omega;";
+
+    document.getElementById("inputLabel").textContent =
+        s.A.toFixed(1) + " V peak";
+
+    document.getElementById("biasLabel").textContent =
+        s.bias === "none"
+            ? "No Bias"
+            : s.B.toFixed(1) + " V";
+
+    document.getElementById("polarityLabel").textContent =
+        s.bias === "positive"
+            ? "+ DC"
+            : s.bias === "negative"
+                ? "&minus; DC"
+                : "0 V";
+
+    const battery = document.getElementById("biasBattery");
+    const directWire = document.getElementById("noBiasWire");
+
+    if (s.bias === "none") {
+        battery.style.display = "none";
+        directWire.style.display = "block";
+    } else {
+        battery.style.display = "block";
+        directWire.style.display = "none";
+    }
+
+    const triangle = document.getElementById("diodeTriangle");
+    const bar = document.getElementById("diodeBar");
+
+    // Positive clipper: anode above, cathode below.
+    // Negative clipper: cathode above, anode below.
+    if (s.type === "positive") {
+        triangle.setAttribute("d", "M550 145 L590 145 L570 180 Z");
+        bar.setAttribute("d", "M550 184 H590");
+    } else {
+        triangle.setAttribute("d", "M550 184 L590 184 L570 149 Z");
+        bar.setAttribute("d", "M550 145 H590");
+    }
+
+    // Battery long plate represents its positive terminal.
+    const longPlate = document.getElementById("batteryLong");
+    const shortPlate = document.getElementById("batteryShort");
+
+    if (s.bias === "negative") {
+        longPlate.setAttribute("d", "M545 250 H595");
+        shortPlate.setAttribute("d", "M555 235 H585");
+    } else {
+        longPlate.setAttribute("d", "M545 235 H595");
+        shortPlate.setAttribute("d", "M555 250 H585");
+    }
+}
+
+function updateReadings(s) {
+    let maximum = -Infinity;
+    let minimum = Infinity;
+    let maximumDiodeCurrent = 0;
+
+    const resistanceOhms = s.resistance * 1000;
+
+    // 0.1-degree sampling for accurate waveform extrema.
+    for (let i = 0; i <= 3600; i++) {
+        const angle = i / 10;
+        const result = calculateOutput(angle, s);
+
+        maximum = Math.max(maximum, result.output);
+        minimum = Math.min(minimum, result.output);
+
+        if (result.diodeOn) {
+            const current = Math.abs(
+                result.input - s.clippingLevel
+            ) / resistanceOhms;
+
+            maximumDiodeCurrent = Math.max(
+                maximumDiodeCurrent,
+                current
+            );
+        }
+    }
+
+    document.getElementById("inputPeak").textContent =
+        s.A.toFixed(2) + " V";
+
+    document.getElementById("maxOutput").textContent =
+        maximum.toFixed(2) + " V";
+
+    document.getElementById("minOutput").textContent =
+        minimum.toFixed(2) + " V";
+
+    document.getElementById("vpp").textContent =
+        (maximum - minimum).toFixed(2) + " V";
+
+    document.getElementById("diodeCurrent").textContent =
+        (maximumDiodeCurrent * 1000).toFixed(2) + " mA";
+
+    if (s.type === "positive") {
+        document.getElementById("positiveClip").textContent =
+            s.clippingLevel.toFixed(2) + " V";
+
+        document.getElementById("negativeClip").textContent =
+            "Not clipped";
+
+        document.getElementById("principle").textContent =
+            "In a positive shunt clipper, the positive portion of " +
+            "the input waveform above " +
+            s.clippingLevel.toFixed(2) +
+            " V is clipped. The diode becomes forward biased " +
+            "when the input exceeds this clipping level.";
+    } else {
+        document.getElementById("positiveClip").textContent =
+            "Not clipped";
+
+        document.getElementById("negativeClip").textContent =
+            s.clippingLevel.toFixed(2) + " V";
+
+        document.getElementById("principle").textContent =
+            "In a negative shunt clipper, the negative portion of " +
+            "the input waveform below " +
+            s.clippingLevel.toFixed(2) +
+            " V is clipped. The diode becomes forward biased " +
+            "when the input falls below this clipping level.";
+    }
+}
+
+function drawScope(s) {
+    const canvas = document.getElementById("scope");
+    const ctx = canvas.getContext("2d");
+
+    const w = canvas.width;
+    const h = canvas.height;
+
+    ctx.clearRect(0, 0, w, h);
+
+    const left = 75;
+    const right = 30;
+    const top = 45;
+    const bottom = 55;
+
+    const graphWidth = w - left - right;
+    const graphHeight = h - top - bottom;
+
+    const limit = Math.max(
+        s.A,
+        Math.abs(s.clippingLevel),
+        5
+    ) * 1.25;
+
+    function xPosition(angle) {
+        return left + (angle / 720) * graphWidth;
+    }
+
+    function yPosition(voltage) {
+        return top + graphHeight / 2 -
+            (voltage / limit) * (graphHeight / 2);
+    }
+
+    ctx.fillStyle = "#080f27";
+    ctx.fillRect(0, 0, w, h);
+
+    // Grid
+    ctx.strokeStyle = "#263453";
+    ctx.lineWidth = 1;
+
+    for (let i = 0; i <= 8; i++) {
+        const x = left + i * graphWidth / 8;
+
+        ctx.beginPath();
+        ctx.moveTo(x, top);
+        ctx.lineTo(x, top + graphHeight);
+        ctx.stroke();
+    }
+
+    for (let i = -4; i <= 4; i++) {
+        const voltage = (i / 4) * limit;
+        const y = yPosition(voltage);
+
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(left + graphWidth, y);
+        ctx.stroke();
+    }
+
+    // Zero axis
+    ctx.strokeStyle = "#8190ae";
+    ctx.lineWidth = 1.5;
+
+    ctx.beginPath();
+    ctx.moveTo(left, yPosition(0));
+    ctx.lineTo(left + graphWidth, yPosition(0));
+    ctx.stroke();
+
+    // Clipping reference
+    const clip = s.clippingLevel;
+
+    ctx.strokeStyle = "#b6ff4a";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([9, 6]);
+
+    ctx.beginPath();
+    ctx.moveTo(left, yPosition(clip));
+    ctx.lineTo(left + graphWidth, yPosition(clip));
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+
+    // Input waveform
+    ctx.strokeStyle = "#ffcc55";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+
+    for (let i = 0; i <= 720; i++) {
+        const input = s.A * Math.sin(i * Math.PI / 180);
+        const x = xPosition(i);
+        const y = yPosition(input);
+
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+
+    ctx.stroke();
+
+    // Output waveform
+    ctx.strokeStyle = "#00d9ff";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+
+    for (let i = 0; i <= 720; i++) {
+        const result = calculateOutput(i, s);
+        const x = xPosition(i);
+        const y = yPosition(result.output);
+
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+
+    ctx.stroke();
+
+    // Voltage scale
+    ctx.fillStyle = "#aab5d0";
+    ctx.font = "12px Arial";
+    ctx.textAlign = "right";
+
+    for (let i = -4; i <= 4; i++) {
+        const voltage = (i / 4) * limit;
+
+        ctx.fillText(
+            voltage.toFixed(1) + " V",
+            left - 10,
+            yPosition(voltage) + 4
+        );
+    }
+
+    // Phase-angle scale
+    ctx.textAlign = "center";
+
+    for (let i = 0; i <= 8; i++) {
+        ctx.fillText(
+            i * 90 + "&deg;",
+            left + i * graphWidth / 8,
+            top + graphHeight + 22
+        );
+    }
+
+    // Axis titles
+    ctx.save();
+    ctx.translate(17, top + graphHeight / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = "#f3f6ff";
+    ctx.fillText("Voltage (V)", 0, 0);
+    ctx.restore();
+
+    ctx.fillStyle = "#f3f6ff";
+    ctx.fillText(
+        "Phase Angle",
+        left + graphWidth / 2,
+        h - 8
+    );
+
+    // Legend
+    ctx.textAlign = "left";
+    ctx.font = "13px Arial";
+
+    ctx.fillStyle = "#ffcc55";
+    ctx.fillText("â” Input", left + 5, 23);
+
+    ctx.fillStyle = "#00d9ff";
+    ctx.fillText("â” Output", left + 105, 23);
+
+    ctx.fillStyle = "#b6ff4a";
+    ctx.fillText("â”… Clip Level", left + 220, 23);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#b6ff4a";
+    ctx.fillText(
+        "Clip: " + clip.toFixed(2) + " V",
+        left + graphWidth - 5,
+        yPosition(clip) - 8
+    );
+}
+
+function updateTable(s) {
+    const tbody = document.getElementById("tableBody");
+    tbody.innerHTML = "";
+
+    for (let angle = 0; angle <= 360; angle += 30) {
+        const result = calculateOutput(angle, s);
+        const row = document.createElement("tr");
+
+        const values = [
+            angle + "&deg;",
+            result.input.toFixed(2) + " V",
+            result.output.toFixed(2) + " V",
+            result.diodeOn ? "ON" : "OFF"
+        ];
+
+        values.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        tbody.appendChild(row);
+    }
+}
+
+function updateSimulation() {
+    const s = getSettings();
+
+    updateLabels(s);
+    updateReadings(s);
+    drawScope(s);
+    updateTable(s);
+}
+
+// Every control updates the simulation automatically.
+[
+    typeEl,
+    biasEl,
+    biasVoltageEl,
+    amplitudeEl,
+    frequencyEl,
+    resistanceEl
+].forEach(element => {
+    element.addEventListener("input", updateSimulation);
+    element.addEventListener("change", updateSimulation);
+});
+
+updateSimulation();
+</script>
+
+</body>
+</html>
+
+

@@ -1,0 +1,817 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regulated DC Power Supply | SPICEGRID</title>
+<link rel="stylesheet" href="../css/style.css">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b20;color:#f3f6ff;font-family:Arial,sans-serif}
+.page{max-width:1350px;margin:auto;padding:28px 18px 50px}
+h1{color:#00d9ff;font-size:30px}
+h2{font-size:19px;color:#00d9ff;margin:0 0 16px}
+h3{font-size:15px;color:#dce7ff}
+p{line-height:1.6}
+.muted{color:#aab5d3;font-size:13px;line-height:1.7}
+.panel{background:#111832;border:1px solid #26365d;border-radius:15px;padding:20px;margin:18px 0}
+.diagram{overflow-x:auto;padding:15px;border:1px solid #285078;border-radius:14px;background:radial-gradient(ellipse at center,#15264a,#070d20 75%)}
+.diagram svg{display:block;width:100%;min-width:1100px;height:auto}
+.wire{fill:none;stroke:#8298bd;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ac-wire{stroke:#a855f7}
+.pos-wire{stroke:#00d9ff}
+.neg-wire{stroke:#ffb84d}
+.out-wire{stroke:#b6ff4a}
+.label{fill:#f4f7ff;font-size:14px;font-weight:bold;text-anchor:middle}
+.small{fill:#aabbd9;font-size:12px;text-anchor:middle}
+.cyan{fill:#00d9ff;font-weight:bold}
+.purple{fill:#c5a1ff;font-weight:bold}
+.green{fill:#b6ff4a;font-weight:bold}
+.orange{fill:#ffc56b;font-weight:bold}
+.node{fill:#fff;stroke:#00d9ff;stroke-width:2}
+.diode-symbol{fill:#a855f7;stroke:#fff;stroke-width:1.5}
+.diag-bar{stroke:#fff;stroke-width:3;stroke-linecap:round}
+.diode-group.conducting .diode-symbol{fill:#b6ff4a;filter:url(#glow)}
+.diode-group.conducting .diag-bar{stroke:#b6ff4a;filter:url(#glow)}
+.diode-status{font-size:11px;font-weight:bold;text-anchor:middle;fill:#aab5d3}
+.diode-status.on{fill:#b6ff4a}
+.led-symbol{fill:#ff4fa3;stroke:#fff;stroke-width:1.5}
+.led-bar{stroke:#fff;stroke-width:3;stroke-linecap:round}
+.led-group.glowing .led-symbol{fill:#ff4fa3;filter:url(#glow)}
+.led-group.glowing .led-bar{stroke:#ff4fa3;filter:url(#glow)}
+.led-rays{stroke:#ff4fa3;stroke-width:2;fill:none;opacity:0}
+.led-group.glowing .led-rays{opacity:1;filter:url(#glow)}
+.flow-path{fill:none;stroke:#b6ff4a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:9 13;opacity:0}
+.flow-path.active{opacity:1;animation:flow .65s linear infinite;filter:url(#glow)}
+@keyframes flow{to{stroke-dashoffset:-44}}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.control{background:#0b132b;border:1px solid #26365d;border-radius:10px;padding:15px}
+.control label{display:flex;justify-content:space-between;gap:8px;font-weight:bold;font-size:14px}
+.control output{color:#00d9ff}
+input[type=range]{width:100%;margin-top:14px;accent-color:#00d9ff}
+button,select{border:0;border-radius:8px;background:#00d9ff;color:#07101f;padding:11px 16px;font-weight:bold;cursor:pointer;margin:12px 8px 0 0}
+button.secondary{background:#26365d;color:white}
+.readings{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}
+.reading{background:#0b132b;border:1px solid #26365d;border-radius:10px;padding:15px}
+.reading span{display:block;color:#aab5d3;font-size:12px;margin-bottom:8px}
+.reading strong{font-size:20px;color:#00d9ff}
+.status{padding:14px;border:1px solid #2e9c61;background:#123522;color:#b6ffca;border-radius:9px;margin-top:15px;line-height:1.6}
+.status.warning{background:#392916;border-color:#d99432;color:#ffe0a6}
+.graphs{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.graph{background:#090f25;border:1px solid #26365d;border-radius:10px;padding:12px;min-width:0}
+.graph h3{margin:4px 0 10px}
+.graph canvas{width:100%;height:210px;display:block}
+.graph-note{font-size:12px;color:#aab5d3;line-height:1.5;margin:8px 2px}
+.calc{background:#0b132b;border-left:3px solid #00d9ff;border-radius:6px;padding:14px;line-height:1.9;overflow-wrap:anywhere}
+.calc strong{color:#00d9ff}
+.steps,.component-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px}
+.step,.component{background:#0b132b;border:1px solid #26365d;padding:14px;border-radius:9px;font-size:13px;line-height:1.65}
+.step b,.component b{display:block;color:#00d9ff;margin-bottom:6px;font-size:14px}
+.component .tag{display:inline-block;color:#b6ff4a;font-size:11px;margin-bottom:7px}
+.cycle-info{padding:14px;border:1px solid #405b88;border-radius:10px;background:#0b132b;margin-top:14px;line-height:1.7}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#aab5d3;margin-top:12px}
+.key span{display:flex;align-items:center;gap:6px}
+.swatch{width:20px;height:4px;border-radius:5px;display:inline-block}
+@media(max-width:700px){
+.page{padding:18px 11px}
+.panel{padding:14px}
+.graphs{grid-template-columns:1fr}
+h1{font-size:24px}
+}
+</style>
+</head>
+
+<body>
+<main class="page">
+
+<header>
+<h1>Regulated DC Power Supply</h1>
+<p class="muted">Interactive AC-to-DC power supply simulation with bridge rectification, filtering, 5 V regulation and a series-connected LED indicator.</p>
+</header>
+
+<section class="panel">
+<h2>1. Complete Circuit Diagram</h2>
+
+<div class="diagram">
+<svg viewBox="0 0 1250 590" role="img" aria-label="Regulated power supply with four correctly oriented bridge diodes and a series resistor LED output">
+
+<defs>
+<filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+<feGaussianBlur stdDeviation="4" result="blur"/>
+<feMerge>
+<feMergeNode in="blur"/>
+<feMergeNode in="SourceGraphic"/>
+</feMerge>
+</filter>
+</defs>
+
+<text x="620" y="28" class="label cyan">REGULATED DC POWER SUPPLY</text>
+
+<!-- TRANSFORMER -->
+<text x="135" y="100" class="label purple">STEP-DOWN TRANSFORMER</text>
+<text x="135" y="120" class="small">12 V RMS secondary</text>
+
+<path d="M75 160 c-25 0 -25 17 0 17 c-25 0 -25 17 0 17 c-25 0 -25 17 0 17 c-25 0 -25 17 0 17"
+fill="none" stroke="#a855f7" stroke-width="4"/>
+<path d="M105 150 V240 M115 150 V240" stroke="#8298c2" stroke-width="4"/>
+<path d="M150 160 c25 0 25 17 0 17 c25 0 25 17 0 17 c25 0 25 17 0 17 c25 0 25 17 0 17"
+fill="none" stroke="#00d9ff" stroke-width="4"/>
+
+<text x="73" y="275" class="small">Primary</text>
+<text x="155" y="275" class="small">Secondary</text>
+
+<!-- TRANSFORMER SECONDARY CONNECTIONS -->
+<path class="wire ac-wire" d="M150 160 H245 V215 H420"/>
+<path class="wire ac-wire" d="M150 228 H285 V355 H780 V215"/>
+<circle cx="150" cy="160" r="5" class="node"/>
+<circle cx="150" cy="228" r="5" class="node"/>
+
+<!-- BRIDGE RECTIFIER -->
+<rect x="380" y="65" width="440" height="355" rx="15" fill="#101d3a" stroke="#627da8" stroke-width="2"/>
+<text x="600" y="91" class="label cyan">FOUR-DIODE BRIDGE RECTIFIER</text>
+
+<circle cx="600" cy="130" r="6" class="node"/>
+<circle cx="420" cy="215" r="6" class="node"/>
+<circle cx="780" cy="215" r="6" class="node"/>
+<circle cx="600" cy="350" r="6" class="node"/>
+
+<!--
+D1: anode LEFT AC, cathode POSITIVE DC.
+D2: anode RIGHT AC, cathode POSITIVE DC.
+D3: anode NEGATIVE DC, cathode RIGHT AC.
+D4: anode NEGATIVE DC, cathode LEFT AC.
+
+The triangle tip points to the cathode bar.
+-->
+
+<!-- D1 -->
+<path class="wire" d="M420 215 L498 180"/>
+<g id="d1" class="diode-group" transform="translate(510 175) rotate(-25)">
+<polygon points="-14,-11 6,0 -14,11" class="diode-symbol"/>
+<path d="M10 -12 V12" class="diag-bar"/>
+</g>
+<path class="wire" d="M522 170 L600 130"/>
+<text x="490" y="137" class="small cyan">D1</text>
+<text id="d1state" x="490" y="151" class="diode-status">OFF</text>
+
+<!-- D2: anode faces RIGHT AC, cathode faces POSITIVE RAIL -->
+<path class="wire" d="M780 215 L677 181"/>
+<g id="d2" class="diode-group" transform="translate(690 175) rotate(-155)">
+<polygon points="-14,-11 6,0 -14,11" class="diode-symbol"/>
+<path d="M10 -12 V12" class="diag-bar"/>
+</g>
+<path class="wire" d="M678 170 L600 130"/>
+<text x="710" y="137" class="small cyan">D2</text>
+<text id="d2state" x="710" y="151" class="diode-status">OFF</text>
+
+<!-- D3: anode faces NEGATIVE RAIL, cathode faces RIGHT AC -->
+<path class="wire" d="M600 350 L678 300"/>
+<g id="d3" class="diode-group" transform="translate(690 292) rotate(-37)">
+<polygon points="-14,-11 6,0 -14,11" class="diode-symbol"/>
+<path d="M10 -12 V12" class="diag-bar"/>
+</g>
+<path class="wire" d="M702 284 L780 215"/>
+<text x="710" y="260" class="small cyan">D3</text>
+<text id="d3state" x="710" y="274" class="diode-status">OFF</text>
+
+<!-- D4: anode faces NEGATIVE RAIL, cathode faces LEFT AC -->
+<path class="wire" d="M600 350 L522 300"/>
+<g id="d4" class="diode-group" transform="translate(510 292) rotate(-143)">
+<polygon points="-14,-11 6,0 -14,11" class="diode-symbol"/>
+<path d="M10 -12 V12" class="diag-bar"/>
+</g>
+<path class="wire" d="M498 284 L420 215"/>
+<text x="490" y="260" class="small cyan">D4</text>
+<text id="d4state" x="490" y="274" class="diode-status">OFF</text>
+
+<text x="600" y="390" class="small">Positive cycle: D1 + D3 conduct</text>
+<text x="600" y="408" class="small">Negative cycle: D2 + D4 conduct</text>
+
+<!-- POSITIVE RECTIFIED RAIL -->
+<path class="wire pos-wire" d="M600 130 V110 H900"/>
+<circle cx="600" cy="110" r="5" class="node"/>
+<text x="825" y="98" class="small cyan">RECTIFIED POSITIVE RAIL</text>
+
+<!-- C1 FILTER -->
+<path class="wire pos-wire" d="M845 110 V200"/>
+<path d="M825 200 H865 M825 212 H865" stroke="#00d9ff" stroke-width="4"/>
+<path class="wire neg-wire" d="M845 212 V445"/>
+<text x="845" y="240" class="label">C1</text>
+<text x="845" y="258" class="small">470 µF</text>
+<text x="870" y="198" class="cyan">+</text>
+
+<!-- LM7805 -->
+<path class="wire pos-wire" d="M900 110 V155"/>
+<rect x="900" y="155" width="150" height="110" rx="12" fill="#172746" stroke="#00d9ff" stroke-width="2"/>
+<text x="975" y="197" class="label cyan">LM7805</text>
+<text x="975" y="219" class="small">5 V REGULATOR</text>
+<text x="975" y="145" class="small cyan">PIN 1: IN</text>
+<path class="wire neg-wire" d="M975 265 V445"/>
+<text x="1000" y="285" class="small orange">PIN 2: GND</text>
+
+<!-- REGULATOR OUTPUT -->
+<path class="wire out-wire" d="M1050 180 H1160"/>
+<text x="1100" y="163" class="small green">PIN 3: 5 V OUT</text>
+<circle cx="1160" cy="180" r="5" class="node"/>
+
+<!-- C2 INPUT BYPASS -->
+<path class="wire pos-wire" d="M880 110 V300"/>
+<path d="M864 300 H896 M864 312 H896" stroke="#a855f7" stroke-width="3"/>
+<path class="wire neg-wire" d="M880 312 V445"/>
+<text x="880" y="337" class="small">C2 0.1 µF</text>
+
+<!-- C3 OUTPUT BYPASS -->
+<path class="wire out-wire" d="M1090 180 V300"/>
+<path d="M1074 300 H1106 M1074 312 H1106" stroke="#a855f7" stroke-width="3"/>
+<path class="wire neg-wire" d="M1090 312 V445"/>
+<text x="1090" y="337" class="small">C3 0.1 µF</text>
+
+<!-- SINGLE SERIES OUTPUT PATH: 5V -> RESISTOR -> LED -> GROUND -->
+<path class="wire out-wire" d="M1160 180 V220"/>
+
+<!-- 330 OHM RESISTOR -->
+<rect x="1144" y="220" width="32" height="58" rx="5" fill="#241a37" stroke="#00d9ff" stroke-width="2.5"/>
+<text x="1160" y="243" class="label">R</text>
+<text x="1160" y="261" class="label">1</text>
+<text x="1200" y="244" class="small cyan">330 &Omega;</text>
+
+<path class="wire out-wire" d="M1160 278 V300"/>
+
+<!-- LED ANODE AT TOP, CATHODE AT BOTTOM -->
+<g id="indicatorLed" class="led-group" transform="translate(1160 320) rotate(90)">
+<polygon points="-12,-11 8,0 -12,11" class="led-symbol"/>
+<path d="M12 -12 V12" class="led-bar"/>
+<path d="M-1 -17 L8 -26 M7 -12 L16 -21" class="led-rays"/>
+</g>
+
+<path class="wire neg-wire" d="M1160 332 V445"/>
+<text x="1200" y="310" class="small green">LED</text>
+<text x="1200" y="326" class="small">Indicator</text>
+
+<!-- COMMON GROUND -->
+<path class="wire neg-wire" d="M600 350 V445 H1160"/>
+<circle cx="600" cy="445" r="5" class="node"/>
+<text x="850" y="466" class="small orange">NEGATIVE / COMMON GROUND</text>
+
+<!-- BRIDGE CURRENT FLOW -->
+<path id="positiveFlow" class="flow-path"
+d="M150 160 H245 V215 H420 L498 180 L522 170 L600 130 V110 H900 V155 H1050 H1160 V220 V278 V300 V332 V445 H600 V350 L678 300 L702 284 L780 215"/>
+
+<path id="negativeFlow" class="flow-path"
+d="M150 228 H285 V355 H780 V215 L677 181 L678 170 L600 130 V110 H900 V155 H1050 H1160 V220 V278 V300 V332 V445 H600 V350 L522 300 L498 284 L420 215 H245 V160 H150"/>
+
+<text x="620" y="520" class="small green">GREEN DASHED PATH = CONVENTIONAL CURRENT FLOW (+ TO &minus;)</text>
+<text x="620" y="545" class="small">The same output polarity is maintained during both AC half-cycles.</text>
+
+</svg>
+</div>
+
+<div class="key">
+<span><i class="swatch" style="background:#a855f7"></i> Transformer AC</span>
+<span><i class="swatch" style="background:#00d9ff"></i> Positive DC</span>
+<span><i class="swatch" style="background:#ffb84d"></i> Negative / ground</span>
+<span><i class="swatch" style="background:#b6ff4a"></i> Current flow</span>
+</div>
+
+<p class="muted">The regulated output has one series load path: 5 V output -> 330 &Omega; resistor -> LED -> common ground. D2 and D4 are oriented according to the bridge rectifier's required current paths. The diagram is an educational schematic, not a construction drawing.</p>
+</section>
+
+<section class="panel">
+<h2>2. Half-Cycle Current Flow</h2>
+
+<div class="controls">
+<div class="control">
+<label>Animation Mode</label>
+<select id="cycleMode" style="width:100%;margin-top:12px">
+<option value="auto">Automatic: Both cycles</option>
+<option value="positive">Positive half-cycle only</option>
+<option value="negative">Negative half-cycle only</option>
+</select>
+</div>
+
+<div class="control">
+<label>Current Cycle</label>
+<output id="cycleLabel">Positive half-cycle</output>
+<p class="muted">The conducting bridge diode pair is highlighted in green.</p>
+</div>
+</div>
+
+<button id="playBtn" onclick="toggleAnimation()">Pause Animation</button>
+<button class="secondary" onclick="showCycle('positive')">Show Positive Cycle</button>
+<button class="secondary" onclick="showCycle('negative')">Show Negative Cycle</button>
+
+<div id="cycleInfo" class="cycle-info"></div>
+</section>
+
+<section class="panel">
+<h2>3. Simulation Controls</h2>
+
+<div class="controls">
+<div class="control">
+<label>Transformer Secondary <output id="secVal">12 V</output></label>
+<input id="sec" type="range" min="6" max="12" step="0.5" value="12">
+</div>
+
+<div class="control">
+<label>Filter Capacitor <output id="capVal">470 µF</output></label>
+<input id="cap" type="range" min="220" max="2200" step="10" value="470">
+</div>
+
+<div class="control">
+<label>LED Series Resistance <output>330 &Omega;</output></label>
+<p class="muted">Fixed current-limiting resistor in series with the LED.</p>
+</div>
+</div>
+
+<button onclick="update()">Update Simulation</button>
+<button class="secondary" onclick="reset()">Reset Values</button>
+</section>
+
+<section class="panel">
+<h2>4. Electrical Readings</h2>
+
+<div class="readings">
+<div class="reading"><span>Secondary AC RMS</span><strong id="rSec">12.00 V</strong></div>
+<div class="reading"><span>Secondary Peak</span><strong id="rPeak">16.97 V</strong></div>
+<div class="reading"><span>Bridge DC Peak</span><strong id="rBridge">15.57 V</strong></div>
+<div class="reading"><span>Ripple Voltage</span><strong id="rRipple">0.11 V</strong></div>
+<div class="reading"><span>Filtered DC Average</span><strong id="rFilter">15.52 V</strong></div>
+<div class="reading"><span>LM7805 Input Average</span><strong id="rInput">15.52 V</strong></div>
+<div class="reading"><span>Regulated Output</span><strong id="rOut">5.00 V</strong></div>
+<div class="reading"><span>LED Forward Voltage</span><strong id="rLedVoltage">2.00 V</strong></div>
+<div class="reading"><span>LED Current</span><strong id="rLedCurrent">9.09 mA</strong></div>
+<div class="reading"><span>Resistor Voltage Drop</span><strong id="rResVoltage">3.00 V</strong></div>
+<div class="reading"><span>Resistor Power</span><strong id="rResPower">0.027 W</strong></div>
+<div class="reading"><span>Regulator Power</span><strong id="rPower">0.14 W</strong></div>
+</div>
+
+<div id="status" class="status"></div>
+</section>
+
+<section class="panel">
+<h2>5. Waveform Analysis</h2>
+
+<div class="graphs">
+<div class="graph">
+<h3>1. Transformer Secondary AC</h3>
+<canvas id="g1"></canvas>
+<p class="graph-note">Alternating positive and negative AC waveform from the transformer secondary.</p>
+</div>
+
+<div class="graph">
+<h3>2. Bridge Rectifier Output</h3>
+<canvas id="g2"></canvas>
+<p class="graph-note">Both half-cycles are converted into positive pulsating DC.</p>
+</div>
+
+<div class="graph">
+<h3>3. Filter Capacitor Output â€” Ripple and Noise</h3>
+<canvas id="g3"></canvas>
+<p class="graph-note">The capacitor smooths pulsating DC. Some ripple and high-frequency noise remain.</p>
+</div>
+
+<div class="graph">
+<h3>4. LM7805 Input â€” Reduced Noise</h3>
+<canvas id="g4"></canvas>
+<p class="graph-note">The main ripple remains, while illustrative high-frequency noise is reduced.</p>
+</div>
+
+<div class="graph">
+<h3>5. Regulated Output â€” Nearly Constant 5 V</h3>
+<canvas id="g5"></canvas>
+<p class="graph-note">When regulation is maintained, the output has much smaller residual variation.</p>
+</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>6. Calculations</h2>
+<div id="calc" class="calc"></div>
+<p class="muted">Educational estimates: two silicon bridge diodes are assumed to conduct in each half-cycle, each with a 0.7 V drop. Ripple frequency is twice the AC supply frequency. The LED branch uses a 330 &Omega; series resistor and an approximate 2 V LED forward voltage. The LM7805 model uses an approximate 2 V headroom requirement.</p>
+</section>
+
+<section class="panel">
+<h2>7. Functions of Each Component</h2>
+
+<div class="component-grid">
+<div class="component"><span class="tag">INPUT</span><b>AC Supply</b>Provides alternating voltage to the transformer primary.</div>
+<div class="component"><span class="tag">PROTECTION</span><b>Fuse</b>Interrupts excessive fault current in a properly designed primary circuit.</div>
+<div class="component"><span class="tag">VOLTAGE CONVERSION</span><b>Transformer</b>Reduces AC voltage and provides electrical isolation.</div>
+<div class="component"><span class="tag">RECTIFICATION</span><b>D1 &ndash; D4 Bridge Diodes</b>Convert both AC half-cycles into pulsating DC with the same output polarity.</div>
+<div class="component"><span class="tag">FILTERING</span><b>C1 &ndash; 470 µF</b>Stores charge near voltage peaks and supplies the load between peaks, reducing ripple.</div>
+<div class="component"><span class="tag">INPUT BYPASS</span><b>C2 &ndash; 0.1 µF</b>Helps bypass high-frequency noise at the regulator input.</div>
+<div class="component"><span class="tag">REGULATION</span><b>LM7805</b>Maintains approximately 5 V output when its input is sufficiently high.</div>
+<div class="component"><span class="tag">OUTPUT BYPASS</span><b>C3 &ndash; 0.1 µF</b>Helps regulator stability and transient response, subject to datasheet recommendations.</div>
+<div class="component"><span class="tag">CURRENT LIMITING</span><b>330 &Omega; Resistor</b>Limits current through the series-connected output LED.</div>
+<div class="component"><span class="tag">OUTPUT INDICATOR</span><b>LED</b>Glows when current flows through the series output path.</div>
+<div class="component"><span class="tag">REFERENCE</span><b>Common Ground</b>Provides the 0 V reference and return for the DC section.</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>8. Working Principle</h2>
+
+<div class="steps">
+<div class="step"><b>1. AC Input</b>The AC source supplies alternating voltage to the transformer primary.</div>
+<div class="step"><b>2. Step Down</b>The transformer reduces voltage at its secondary winding.</div>
+<div class="step"><b>3. Positive Half-Cycle</b>D1 and D3 conduct; D2 and D4 are reverse-biased.</div>
+<div class="step"><b>4. Negative Half-Cycle</b>D2 and D4 conduct; D1 and D3 are reverse-biased.</div>
+<div class="step"><b>5. Filtering</b>C1 smooths the full-wave rectified voltage.</div>
+<div class="step"><b>6. Regulation</b>The LM7805 provides approximately 5 V DC when its input is sufficient.</div>
+<div class="step"><b>7. Current Limiting</b>The 330 &Omega; resistor limits the current flowing through the LED.</div>
+<div class="step"><b>8. Output</b>Current flows through the resistor and LED in series to common ground.</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>9. Safety Note</h2>
+<p class="muted">This is a computer simulation for learning only, not a construction guide. Do not experiment with or connect circuits to 230 V mains. Real mains-powered equipment must only be designed, assembled and tested by a qualified instructor or technician.</p>
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+const sec=document.getElementById("sec");
+const cap=document.getElementById("cap");
+
+const LED_RESISTOR=330;
+const LED_FORWARD_VOLTAGE=2;
+
+let data={};
+let currentCycle="positive";
+let animationRunning=false;
+let animationTimer=null;
+
+function calculate(){
+    const Vs=Number(sec.value);
+    const C=Number(cap.value)*1e-6;
+
+    const f=50;
+    const fr=2*f;
+    const VD=.7;
+    const dropout=2;
+
+    const secondaryPeak=Vs*Math.sqrt(2);
+    const bridgePeak=Math.max(0,secondaryPeak-2*VD);
+
+    let output=5;
+    let ledCurrent=0;
+    let ripple=0;
+    let minimum=0;
+    let average=0;
+
+    for(let i=0;i<30;i++){
+        ledCurrent=output>LED_FORWARD_VOLTAGE
+            ?(output-LED_FORWARD_VOLTAGE)/LED_RESISTOR:0;
+
+        ripple=ledCurrent/(fr*C);
+        minimum=bridgePeak-ripple;
+        average=bridgePeak-ripple/2;
+
+        output=minimum>=7?5:Math.max(0,minimum-dropout);
+    }
+
+    ledCurrent=output>LED_FORWARD_VOLTAGE
+        ?(output-LED_FORWARD_VOLTAGE)/LED_RESISTOR:0;
+
+    ripple=ledCurrent/(fr*C);
+    minimum=bridgePeak-ripple;
+    average=bridgePeak-ripple/2;
+
+    const regulating=minimum>=7;
+    const resistorVoltage=Math.max(0,output-LED_FORWARD_VOLTAGE);
+    const resistorPower=ledCurrent*ledCurrent*LED_RESISTOR;
+    const regulatorPower=Math.max(0,average-output)*ledCurrent;
+
+    data={
+        Vs,C:C*1e6,f,fr,
+        secondaryPeak,bridgePeak,
+        ripple,minimum,average,
+        output,ledCurrent,
+        resistorVoltage,resistorPower,
+        regulatorPower,regulating
+    };
+}
+
+function render(){
+    const d=data;
+
+    document.getElementById("secVal").textContent=d.Vs.toFixed(1)+" V";
+    document.getElementById("capVal").textContent=d.C.toFixed(0)+" µF";
+
+    document.getElementById("rSec").textContent=d.Vs.toFixed(2)+" V";
+    document.getElementById("rPeak").textContent=d.secondaryPeak.toFixed(2)+" V";
+    document.getElementById("rBridge").textContent=d.bridgePeak.toFixed(2)+" V";
+    document.getElementById("rRipple").textContent=d.ripple.toFixed(3)+" V";
+    document.getElementById("rFilter").textContent=d.average.toFixed(2)+" V";
+    document.getElementById("rInput").textContent=d.average.toFixed(2)+" V";
+    document.getElementById("rOut").textContent=d.output.toFixed(2)+" V";
+    document.getElementById("rLedVoltage").textContent=LED_FORWARD_VOLTAGE.toFixed(2)+" V";
+    document.getElementById("rLedCurrent").textContent=(d.ledCurrent*1000).toFixed(2)+" mA";
+    document.getElementById("rResVoltage").textContent=d.resistorVoltage.toFixed(2)+" V";
+    document.getElementById("rResPower").textContent=d.resistorPower.toFixed(3)+" W";
+    document.getElementById("rPower").textContent=d.regulatorPower.toFixed(3)+" W";
+
+    document.getElementById("indicatorLed").classList.toggle("glowing",d.ledCurrent>0);
+
+    const status=document.getElementById("status");
+    status.className=d.regulating?"status":"status warning";
+
+    status.textContent=d.regulating
+        ?"NORMAL: The LM7805 has sufficient input voltage. The output is approximately 5 V and current flows through the series resistor and LED."
+        :"LOW INPUT: The filtered voltage is insufficient for normal LM7805 regulation. The output may fall below 5 V and the LED may become dim or turn off.";
+
+    document.getElementById("calc").innerHTML=`
+    <strong>Given:</strong><br>
+    Secondary RMS voltage = ${d.Vs.toFixed(2)} V<br>
+    Frequency = ${d.f} Hz<br>
+    Filter capacitor = ${d.C.toFixed(0)} µF<br>
+    LED resistor = ${LED_RESISTOR} &Omega;<br>
+    LED forward voltage = ${LED_FORWARD_VOLTAGE.toFixed(2)} V<br><br>
+
+    <strong>1. Secondary peak voltage</strong><br>
+    Vp = Vrms &times; âˆš2 = ${d.Vs.toFixed(2)} &times; 1.414 = ${d.secondaryPeak.toFixed(2)} V<br><br>
+
+    <strong>2. Bridge rectifier peak</strong><br>
+    Vbridge = Vp &minus; 2VD = ${d.secondaryPeak.toFixed(2)} &minus; 1.4 = ${d.bridgePeak.toFixed(2)} V<br><br>
+
+    <strong>3. Ripple frequency</strong><br>
+    fr = 2f = 2 &times; 50 = ${d.fr} Hz<br><br>
+
+    <strong>4. LED resistor voltage drop</strong><br>
+    VR = Vout &minus; Vf = ${d.output.toFixed(2)} &minus; ${LED_FORWARD_VOLTAGE.toFixed(2)} = ${d.resistorVoltage.toFixed(2)} V<br><br>
+
+    <strong>5. LED current</strong><br>
+    I = VR / R = ${d.resistorVoltage.toFixed(2)} / ${LED_RESISTOR} = ${(d.ledCurrent*1000).toFixed(2)} mA<br><br>
+
+    <strong>6. Ripple voltage</strong><br>
+    Vripple &asymp; I / (fr &times; C) = ${d.ripple.toFixed(3)} V<br><br>
+
+    <strong>7. Minimum filtered voltage</strong><br>
+    Vmin &asymp; Vbridge &minus; Vripple = ${d.bridgePeak.toFixed(2)} &minus; ${d.ripple.toFixed(3)} = ${d.minimum.toFixed(2)} V<br><br>
+
+    <strong>8. LED resistor power</strong><br>
+    PR = I&sup2; &times; R = ${d.resistorPower.toFixed(3)} W<br><br>
+
+    <strong>9. Regulated output</strong><br>
+    Vout &asymp; ${d.output.toFixed(2)} V â€” ${d.regulating?"Normal regulation":"Insufficient input voltage"}<br><br>
+
+    <strong>10. Regulator power</strong><br>
+    P &asymp; (Vaverage &minus; Vout) &times; I = ${d.regulatorPower.toFixed(3)} W`;
+    
+    drawGraphs();
+}
+
+/* Waveform model */
+function waveformValues(t){
+    const d=data;
+    const angle=t*Math.PI*4;
+
+    const raw=d.secondaryPeak*Math.sin(angle);
+    const rectified=Math.max(0,Math.abs(raw)-1.4);
+
+    const ripplePhase=(t*4)%1;
+    const filtered=Math.max(rectified,d.bridgePeak-d.ripple*ripplePhase);
+
+    const noise=
+        Math.sin(t*Math.PI*2*35)+
+        .45*Math.sin(t*Math.PI*2*73)+
+        .25*Math.sin(t*Math.PI*2*119);
+
+    const filterNoise=Math.max(.012,d.ripple*.12);
+    const inputNoise=filterNoise*.35;
+
+    const filteredWithNoise=filtered+filterNoise*noise;
+    const regulatorInput=filtered+inputNoise*noise;
+
+    const residualRipple=Math.max(.004,Math.min(.025,d.ripple*.12));
+
+    const regulatedOutput=d.regulating
+        ?d.output+residualRipple*(.5-ripplePhase)+.002*noise
+        :Math.max(0,filtered-2+inputNoise*noise);
+
+    return{
+        raw,rectified,filteredWithNoise,
+        regulatorInput,regulatedOutput
+    };
+}
+
+function drawGraph(id,type){
+    const canvas=document.getElementById(id);
+    const box=canvas.getBoundingClientRect();
+    const ratio=window.devicePixelRatio||1;
+
+    const w=Math.max(250,box.width);
+    const h=210;
+
+    canvas.width=Math.round(w*ratio);
+    canvas.height=Math.round(h*ratio);
+
+    const ctx=canvas.getContext("2d");
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    ctx.clearRect(0,0,w,h);
+
+    const left=48,right=12,top=18,bottom=28;
+    const gw=w-left-right;
+    const gh=h-top-bottom;
+    const d=data;
+
+    let min,max;
+
+    if(type==="ac"){
+        min=-d.secondaryPeak*1.15;
+        max=d.secondaryPeak*1.15;
+    }else if(type==="rectified"){
+        min=0;
+        max=Math.max(5,d.bridgePeak*1.15);
+    }else if(type==="filtered"||type==="regulatorInput"){
+        const zoom=Math.max(d.ripple*4,.4);
+        min=Math.max(0,d.bridgePeak-zoom);
+        max=d.bridgePeak+.12;
+    }else if(d.regulating){
+        min=4.8;
+        max=5.2;
+    }else{
+        const zoom=Math.max(d.ripple*2,.3);
+        min=Math.max(0,d.output-zoom);
+        max=d.output+zoom;
+    }
+
+    ctx.strokeStyle="#26365d";
+    ctx.lineWidth=1;
+
+    for(let i=0;i<=4;i++){
+        const y=top+gh*i/4;
+        ctx.beginPath();
+        ctx.moveTo(left,y);
+        ctx.lineTo(w-right,y);
+        ctx.stroke();
+    }
+
+    for(let i=0;i<=8;i++){
+        const x=left+gw*i/8;
+        ctx.beginPath();
+        ctx.moveTo(x,top);
+        ctx.lineTo(x,top+gh);
+        ctx.stroke();
+    }
+
+    const X=t=>left+t*gw;
+    const Y=v=>top+(max-v)/(max-min)*gh;
+
+    ctx.beginPath();
+    const samples=700;
+
+    for(let i=0;i<=samples;i++){
+        const t=i/samples;
+        const v=waveformValues(t);
+        let voltage=0;
+
+        if(type==="ac")voltage=v.raw;
+        if(type==="rectified")voltage=v.rectified;
+        if(type==="filtered")voltage=v.filteredWithNoise;
+        if(type==="regulatorInput")voltage=v.regulatorInput;
+        if(type==="regulated")voltage=v.regulatedOutput;
+
+        if(i===0)ctx.moveTo(X(t),Y(voltage));
+        else ctx.lineTo(X(t),Y(voltage));
+    }
+
+    ctx.strokeStyle=
+        type==="filtered"?"#00d9ff":
+        type==="regulatorInput"?"#a855f7":
+        type==="regulated"?"#b6ff4a":
+        "#00d9ff";
+
+    ctx.lineWidth=2.5;
+    ctx.stroke();
+
+    ctx.fillStyle="#aab5d3";
+    ctx.font="11px Arial";
+    ctx.fillText("Voltage (V)",5,12);
+    ctx.fillText("Time ->",w-50,h-5);
+    ctx.fillText(max.toFixed(2),3,top+7);
+    ctx.fillText(min.toFixed(2),3,h-bottom+3);
+}
+
+function drawGraphs(){
+    drawGraph("g1","ac");
+    drawGraph("g2","rectified");
+    drawGraph("g3","filtered");
+    drawGraph("g4","regulatorInput");
+    drawGraph("g5","regulated");
+}
+
+/* Diode states */
+function setDiode(id,on){
+    const group=document.getElementById(id);
+    const state=document.getElementById(id+"state");
+
+    group.classList.toggle("conducting",on);
+    state.textContent=on?"ON":"OFF";
+    state.classList.toggle("on",on);
+}
+
+/* Half-cycle animation */
+function showCycle(cycle){
+    currentCycle=cycle;
+    const positive=cycle==="positive";
+
+    document.getElementById("positiveFlow").classList.toggle("active",positive);
+    document.getElementById("negativeFlow").classList.toggle("active",!positive);
+
+    setDiode("d1",positive);
+    setDiode("d3",positive);
+    setDiode("d2",!positive);
+    setDiode("d4",!positive);
+
+    document.getElementById("cycleLabel").textContent=
+        positive?"Positive half-cycle":"Negative half-cycle";
+
+    document.getElementById("cycleInfo").innerHTML=positive
+        ?"<strong>Positive half-cycle:</strong> The left AC terminal is positive relative to the right AC terminal. D1 and D3 conduct. Current reaches the positive DC rail, passes through the LM7805 output, the 330 &Omega; resistor and LED, and returns through common ground."
+        :"<strong>Negative half-cycle:</strong> The right AC terminal is positive relative to the left AC terminal. D2 and D4 conduct. Current reaches the same positive DC rail, passes through the LM7805 output, the 330 &Omega; resistor and LED, and returns through common ground.";
+}
+
+function stopTimer(){
+    if(animationTimer)clearInterval(animationTimer);
+    animationTimer=null;
+}
+
+function startAnimation(){
+    stopTimer();
+    animationRunning=true;
+
+    document.getElementById("playBtn").textContent="Pause Animation";
+
+    const mode=document.getElementById("cycleMode").value;
+
+    if(mode==="positive"){
+        showCycle("positive");
+        return;
+    }
+
+    if(mode==="negative"){
+        showCycle("negative");
+        return;
+    }
+
+    showCycle("positive");
+
+    animationTimer=setInterval(()=>{
+        showCycle(currentCycle==="positive"?"negative":"positive");
+    },1800);
+}
+
+function toggleAnimation(){
+    if(animationRunning){
+        stopTimer();
+        animationRunning=false;
+        document.getElementById("playBtn").textContent="Play Animation";
+    }else{
+        startAnimation();
+    }
+}
+
+document.getElementById("cycleMode").addEventListener("change",()=>{
+    const mode=document.getElementById("cycleMode").value;
+
+    if(mode==="auto"){
+        startAnimation();
+    }else{
+        stopTimer();
+        animationRunning=false;
+        document.getElementById("playBtn").textContent="Play Animation";
+        showCycle(mode);
+    }
+});
+
+function update(){
+    calculate();
+    render();
+    showCycle(currentCycle);
+}
+
+function reset(){
+    sec.value=12;
+    cap.value=470;
+    update();
+}
+
+[sec,cap].forEach(el=>{
+    el.addEventListener("input",update);
+});
+
+window.addEventListener("resize",drawGraphs);
+
+update();
+startAnimation();
+</script>
+</body>
+</html>
+
+

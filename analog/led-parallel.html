@@ -1,0 +1,530 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LEDs in Parallel | SPICEGRID</title>
+<link rel="stylesheet" href="../css/style.css">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b20;color:#f3f6ff;font-family:Arial,sans-serif}
+.page{max-width:1150px;margin:auto;padding:28px 20px 60px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:28px}
+nav a{color:#00d9ff;text-decoration:none;font-weight:bold}
+h1{font-size:clamp(28px,5vw,42px);margin:10px 0;color:#fff}
+.subtitle{color:#aab7d4;line-height:1.6}
+.panel{background:#111832;border:1px solid #29375c;border-radius:16px;padding:22px;margin-top:22px}
+.panel h2{color:#00d9ff;margin-top:0;font-size:21px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.control{margin:17px 0}
+.control label{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#dce7ff;margin-bottom:9px}
+input[type=range]{width:100%;accent-color:#00d9ff}
+input[type=number]{width:100px;background:#080f27;color:white;border:1px solid #3c527e;border-radius:7px;padding:7px}
+button{background:#00d9ff;color:#061020;border:0;border-radius:9px;padding:10px 16px;font-weight:bold;cursor:pointer}
+button:hover{background:#a6f3ff}
+.branch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #35456b;border-radius:10px;margin:12px 0;background:#0b122b}
+.branch label{color:#eaf2ff;font-weight:bold}
+.branch input{accent-color:#00d9ff}
+.status{font-weight:bold;color:#b6ff4a}
+.off{color:#ff7a9c}
+.diagram{width:100%;height:auto;background:#080f27;border-radius:12px}
+.value-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.value{background:#0b122b;padding:14px;border-radius:10px;border:1px solid #29375c}
+.value span{display:block;color:#9eaccb;font-size:13px;margin-bottom:7px}
+.value strong{font-size:21px;color:#b6ff4a}
+.equation{background:#080f27;padding:14px;border-radius:9px;line-height:1.9;color:#dce7ff;margin-top:12px;overflow-wrap:anywhere}
+.note{color:#aab7d4;line-height:1.7;font-size:14px}
+
+.wire{stroke:#00d9ff;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.particle{fill:#b6ff4a;filter:drop-shadow(0 0 7px #b6ff4a)}
+.resistor{fill:#15213d;stroke:#b6ff4a;stroke-width:3}
+.led-circle{fill:#25304c;stroke:#ff4fa3;stroke-width:3}
+.led-glow{filter:drop-shadow(0 0 12px #ff4fa3)}
+.particle-group{pointer-events:none}
+
+@media(max-width:750px){
+.layout{grid-template-columns:1fr}
+.page{padding:18px 13px}
+.panel{padding:16px}
+}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<nav>
+<a href="index.html">&larr; Analog Laboratory</a>
+<a href="../index.html">SPICEGRID Home</a>
+</nav>
+
+<h1>LEDs in Parallel</h1>
+<p class="subtitle">
+Explore how current divides among three parallel LED branches.
+Each branch has its own current-limiting resistor.
+</p>
+
+<div class="layout">
+
+<section class="panel">
+<h2>Simulation Controls</h2>
+
+<div class="control">
+<label for="supply">
+Supply Voltage (V)
+<input id="supplyNum" type="number" min="1" max="24" step="0.5" value="12">
+</label>
+<input id="supply" type="range" min="1" max="24" step="0.5" value="12">
+</div>
+
+<div class="control">
+<label for="vf">
+LED Forward Voltage (V)
+<input id="vfNum" type="number" min="1" max="3.5" step="0.1" value="2">
+</label>
+<input id="vf" type="range" min="1" max="3.5" step="0.1" value="2">
+</div>
+
+<h2>LED Branch Switches</h2>
+<p class="note">Switch each branch ON or OFF to observe its effect on current.</p>
+
+<div class="branch">
+<label><input type="checkbox" id="b1" checked> LED Branch 1</label>
+<span id="s1" class="status">ON</span>
+</div>
+
+<div class="branch">
+<label><input type="checkbox" id="b2" checked> LED Branch 2</label>
+<span id="s2" class="status">ON</span>
+</div>
+
+<div class="branch">
+<label><input type="checkbox" id="b3" checked> LED Branch 3</label>
+<span id="s3" class="status">ON</span>
+</div>
+
+<div class="control">
+<label for="r1">Branch 1 Resistor (&Omega;)
+<input id="r1Num" type="number" min="10" max="2200" value="330">
+</label>
+<input id="r1" type="range" min="10" max="2200" value="330">
+</div>
+
+<div class="control">
+<label for="r2">Branch 2 Resistor (&Omega;)
+<input id="r2Num" type="number" min="10" max="2200" value="330">
+</label>
+<input id="r2" type="range" min="10" max="2200" value="330">
+</div>
+
+<div class="control">
+<label for="r3">Branch 3 Resistor (&Omega;)
+<input id="r3Num" type="number" min="10" max="2200" value="330">
+</label>
+<input id="r3" type="range" min="10" max="2200" value="330">
+</div>
+
+<button id="reset">Reset Simulation</button>
+</section>
+
+<section class="panel">
+<h2>Parallel Circuit Diagram</h2>
+
+<svg class="diagram" viewBox="0 0 650 410" role="img"
+aria-label="Three parallel LED branches with individual resistors and moving current particles">
+
+<defs>
+<filter id="glow">
+<feGaussianBlur stdDeviation="5" result="blur"/>
+<feMerge>
+<feMergeNode in="blur"/>
+<feMergeNode in="SourceGraphic"/>
+</feMerge>
+</filter>
+</defs>
+
+<!-- Common supply and return rails -->
+<g class="wire">
+<path d="M95 65 V340 H555 V65"/>
+<path d="M95 65 H555"/>
+<path d="M95 340 H555"/>
+
+<!-- Branch 1 wires -->
+<path d="M245 65 V115 M245 185 V230 M245 270 V340"/>
+
+<!-- Branch 2 wires -->
+<path d="M395 65 V115 M395 185 V230 M395 270 V340"/>
+
+<!-- Branch 3 wires -->
+<path d="M515 65 V115 M515 185 V230 M515 270 V340"/>
+</g>
+
+<!-- Supply symbol -->
+<g stroke="#b6ff4a" stroke-width="3">
+<path d="M70 175 V205 M58 185 H82 M62 195 H78"/>
+</g>
+<g fill="#eaf2ff" font-size="15" font-weight="bold">
+<text x="15" y="160">SUPPLY</text>
+<text x="22" y="225">SOURCE</text>
+<text x="220" y="100">R1</text>
+<text x="370" y="100">R2</text>
+<text x="490" y="100">R3</text>
+<text x="210" y="305">LED 1</text>
+<text x="360" y="305">LED 2</text>
+<text x="480" y="305">LED 3</text>
+</g>
+
+<!-- Resistors -->
+<g class="resistor">
+<rect x="225" y="115" width="40" height="70" rx="5"/>
+<rect x="375" y="115" width="40" height="70" rx="5"/>
+<rect x="495" y="115" width="40" height="70" rx="5"/>
+</g>
+
+<!-- LED 1 -->
+<g id="led1">
+<circle class="led-circle" cx="245" cy="250" r="20"/>
+<path d="M230 235 L260 265 M260 235 L230 265"
+stroke="white" stroke-width="2"/>
+</g>
+
+<!-- LED 2 -->
+<g id="led2">
+<circle class="led-circle" cx="395" cy="250" r="20"/>
+<path d="M380 235 L410 265 M410 235 L380 265"
+stroke="white" stroke-width="2"/>
+</g>
+
+<!-- LED 3 -->
+<g id="led3">
+<circle class="led-circle" cx="515" cy="250" r="20"/>
+<path d="M500 235 L530 265 M530 235 L500 265"
+stroke="white" stroke-width="2"/>
+</g>
+
+<!-- Branch 1 current particles -->
+<g id="particles1" class="particle-group">
+<circle class="particle" r="4">
+<animateMotion dur="3s" repeatCount="indefinite"
+path="M245 65 V340"/>
+</circle>
+<circle class="particle" r="4">
+<animateMotion dur="3s" begin="-1.5s" repeatCount="indefinite"
+path="M245 65 V340"/>
+</circle>
+</g>
+
+<!-- Branch 2 current particles -->
+<g id="particles2" class="particle-group">
+<circle class="particle" r="4">
+<animateMotion dur="3s" repeatCount="indefinite"
+path="M395 65 V340"/>
+</circle>
+<circle class="particle" r="4">
+<animateMotion dur="3s" begin="-1.5s" repeatCount="indefinite"
+path="M395 65 V340"/>
+</circle>
+</g>
+
+<!-- Branch 3 current particles -->
+<g id="particles3" class="particle-group">
+<circle class="particle" r="4">
+<animateMotion dur="3s" repeatCount="indefinite"
+path="M515 65 V340"/>
+</circle>
+<circle class="particle" r="4">
+<animateMotion dur="3s" begin="-1.5s" repeatCount="indefinite"
+path="M515 65 V340"/>
+</circle>
+</g>
+
+<!-- Common top rail particles -->
+<g id="topParticles" class="particle-group">
+<circle class="particle" r="4">
+<animateMotion dur="3s" repeatCount="indefinite"
+path="M95 65 H555"/>
+</circle>
+<circle class="particle" r="4">
+<animateMotion dur="3s" begin="-1s" repeatCount="indefinite"
+path="M95 65 H555"/>
+</circle>
+<circle class="particle" r="4">
+<animateMotion dur="3s" begin="-2s" repeatCount="indefinite"
+path="M95 65 H555"/>
+</circle>
+</g>
+
+<!-- Common return rail particles -->
+<g id="bottomParticles" class="particle-group">
+<circle class="particle" r="4">
+<animateMotion dur="3s" repeatCount="indefinite"
+path="M555 340 H95"/>
+</circle>
+<circle class="particle" r="4">
+<animateMotion dur="3s" begin="-1s" repeatCount="indefinite"
+path="M555 340 H95"/>
+</circle>
+<circle class="particle" r="4">
+<animateMotion dur="3s" begin="-2s" repeatCount="indefinite"
+path="M555 340 H95"/>
+</circle>
+</g>
+
+<!-- Branch state labels -->
+<g fill="#9eaccb" font-size="13">
+<text x="210" y="370" id="d1">OFF</text>
+<text x="360" y="370" id="d2">OFF</text>
+<text x="480" y="370" id="d3">OFF</text>
+</g>
+
+<text x="300" y="395" text-anchor="middle"
+fill="#9eaccb" font-size="12">
+Individual resistor and LED in each parallel branch
+</text>
+
+</svg>
+
+<p class="note">
+Green particles represent conventional current flow. They split into the three branches and join again at the return rail.
+</p>
+</section>
+
+</div>
+
+<section class="panel">
+<h2>Live Results</h2>
+
+<div class="value-grid">
+<div class="value">
+<span>Total Current</span>
+<strong id="totalI">90.91 mA</strong>
+</div>
+<div class="value">
+<span>Active LED Branches</span>
+<strong id="active">3</strong>
+</div>
+<div class="value">
+<span>Voltage Across Each Branch</span>
+<strong id="branchV">12 V</strong>
+</div>
+<div class="value">
+<span>Total Resistor Power</span>
+<strong id="totalP">0.818 W</strong>
+</div>
+</div>
+
+<h2 style="margin-top:24px">Branch Calculations</h2>
+<div class="equation" id="calculations"></div>
+
+<div class="equation">
+<strong>Formulas</strong><br>
+Branch current: I = (Vs &minus; Vf) / R<br>
+Total current: It = I1 + I2 + I3<br>
+Resistor power: PR = I&sup2;R<br>
+LED power: PLED = Vf &times; I
+</div>
+</section>
+
+<section class="panel">
+<h2>Observation</h2>
+<p class="note" id="observation">
+All three LED branches are conducting. Current divides into the three branches and joins again at the return path.
+</p>
+<p class="note">
+<strong>Important:</strong> This simulator uses an idealized constant-forward-voltage LED model. Real LEDs have varying forward voltages and should have suitable individual current control.
+</p>
+</section>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function bindPair(rangeId, numberId, min, max) {
+    const range = $(rangeId);
+    const number = $(numberId);
+
+    range.addEventListener("input", () => {
+        number.value = range.value;
+        update();
+    });
+
+    number.addEventListener("input", () => {
+        const v = Number(number.value);
+        if (number.value !== "" && Number.isFinite(v)) {
+            range.value = Math.max(min, Math.min(max, v));
+            update();
+        }
+    });
+
+    number.addEventListener("change", () => {
+        let v = Number(number.value);
+        v = Math.max(min, Math.min(max, Number.isFinite(v) ? v : min));
+        number.value = v;
+        range.value = v;
+        update();
+    });
+}
+
+bindPair("supply","supplyNum",1,24);
+bindPair("vf","vfNum",1,3.5);
+bindPair("r1","r1Num",10,2200);
+bindPair("r2","r2Num",10,2200);
+bindPair("r3","r3Num",10,2200);
+
+["b1","b2","b3"].forEach(id =>
+    $(id).addEventListener("change", update)
+);
+
+function fmt(n, digits=3) {
+    return Number(n.toFixed(digits)).toString();
+}
+
+/* Set particle animation speed according to branch current. */
+function setParticleSpeed(groupId, current) {
+    const animations = document.querySelectorAll(
+        "#" + groupId + " animateMotion"
+    );
+
+    if (current <= 0) {
+        $(groupId).style.display = "none";
+        return;
+    }
+
+    $(groupId).style.display = "block";
+
+    const referenceCurrent = 0.0303;
+    const duration = Math.max(
+        0.6,
+        Math.min(8, 3 * referenceCurrent / current)
+    );
+
+    animations.forEach(animation => {
+        animation.setAttribute("dur", duration + "s");
+    });
+}
+
+function update() {
+    const vs = Number($("supply").value);
+    const vf = Number($("vf").value);
+
+    const resistors = [
+        Number($("r1").value),
+        Number($("r2").value),
+        Number($("r3").value)
+    ];
+
+    const enabled = [1,2,3].map(i => $("b"+i).checked);
+
+    let totalI = 0;
+    let totalPR = 0;
+    let totalPLED = 0;
+    let active = 0;
+
+    const currents = [];
+    let html = "";
+
+    resistors.forEach((r, i) => {
+        const on = enabled[i];
+
+        const current = on && vs > vf
+            ? (vs - vf) / r
+            : 0;
+
+        const pr = current * current * r;
+        const pLed = current * vf;
+
+        currents.push(current);
+
+        totalI += current;
+        totalPR += pr;
+        totalPLED += pLed;
+
+        if (current > 0) active++;
+
+        const state = current > 0 ? "ON" : "OFF";
+
+        $("s"+(i+1)).textContent =
+            on ? state : "DISABLED";
+
+        $("s"+(i+1)).className =
+            current > 0 ? "status" : "status off";
+
+        $("led"+(i+1)).style.opacity =
+            current > 0 ? "1" : "0.15";
+
+        $("led"+(i+1)).classList.toggle(
+            "led-glow", current > 0
+        );
+
+        $("d"+(i+1)).textContent =
+            current > 0
+                ? "ON - " + fmt(current*1000,2) + " mA"
+                : "OFF";
+
+        html += `<strong>Branch ${i+1}:</strong> ${on ? "Enabled" : "Disabled"}<br>`;
+        html += `R${i+1} = ${r} &Omega;<br>`;
+        html += `I${i+1} = (${fmt(vs)} &minus; ${fmt(vf)}) / ${r} = ${fmt(current*1000,2)} mA<br>`;
+        html += `Resistor power = ${fmt(pr,4)} W<br>`;
+        html += `LED power = ${fmt(pLed,4)} W<br><br>`;
+    });
+
+    $("totalI").textContent =
+        fmt(totalI*1000,2) + " mA";
+
+    $("active").textContent = active;
+    $("branchV").textContent = fmt(vs) + " V";
+
+    $("totalP").textContent =
+        fmt(totalPR,4) + " W";
+
+    $("calculations").innerHTML = html +
+        `<strong>Total current:</strong> ${fmt(totalI*1000,2)} mA<br>` +
+        `<strong>Total resistor power:</strong> ${fmt(totalPR,4)} W<br>` +
+        `<strong>Total LED power:</strong> ${fmt(totalPLED,4)} W`;
+
+    /* Each branch gets its own current-dependent animation. */
+    setParticleSpeed("particles1", currents[0]);
+    setParticleSpeed("particles2", currents[1]);
+    setParticleSpeed("particles3", currents[2]);
+
+    /* Common rail particles move only when current flows. */
+    setParticleSpeed("topParticles", totalI);
+    setParticleSpeed("bottomParticles", totalI);
+
+    $("observation").textContent =
+        active === 0
+        ? "No LED branch is conducting. Switch on a branch and ensure the supply voltage is greater than the LED forward voltage."
+        : active === 3
+        ? "All three LED branches are conducting. Current divides among all three branches, passes through their individual resistors and LEDs, and joins again at the return rail."
+        : `${active} LED branch(es) are conducting. Current flows only through enabled branches. The branch currents combine at the return rail.`;
+}
+
+$("reset").addEventListener("click", () => {
+    $("supply").value = 12;
+    $("supplyNum").value = 12;
+
+    $("vf").value = 2;
+    $("vfNum").value = 2;
+
+    ["r1","r2","r3"].forEach(id => {
+        $(id).value = 330;
+        $(id+"Num").value = 330;
+    });
+
+    ["b1","b2","b3"].forEach(id => {
+        $(id).checked = true;
+    });
+
+    update();
+});
+
+update();
+</script>
+
+</body>
+</html>
+
+

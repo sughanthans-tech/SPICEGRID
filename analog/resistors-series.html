@@ -1,0 +1,330 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resistors in Series with LED | SPICEGRID</title>
+<link rel="stylesheet" href="../css/style.css">
+
+<style>
+body {
+    background:#080B20;
+    color:#f3f6ff;
+    font-family:Arial,sans-serif;
+}
+.page {
+    max-width:1150px;
+    margin:auto;
+    padding:25px;
+}
+h1 {color:#00D9FF;}
+.panel {
+    background:#111936;
+    border:1px solid #26345e;
+    border-radius:14px;
+    padding:20px;
+    margin:18px 0;
+}
+.grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:15px;
+}
+label {display:block;margin:12px 0 6px;}
+input {
+    width:100%;
+    accent-color:#00D9FF;
+    box-sizing:border-box;
+}
+input[type=number] {
+    background:#080B20;
+    color:white;
+    border:1px solid #405078;
+    border-radius:7px;
+    padding:10px;
+}
+.reading {
+    background:#080B20;
+    padding:13px;
+    border-radius:9px;
+    margin:8px 0;
+}
+.value {color:#00D9FF;font-weight:bold;}
+.status {
+    font-size:20px;
+    font-weight:bold;
+    color:#B6FF4A;
+}
+svg {width:100%;height:auto;}
+.wire {
+    stroke:#00D9FF;
+    stroke-width:4;
+    fill:none;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+}
+.component {
+    fill:#18264a;
+    stroke:#A855F7;
+    stroke-width:3;
+}
+.led {
+    fill:#25304c;
+    stroke:#FF4FA3;
+    stroke-width:3;
+}
+.led.on {
+    fill:#FF4FA3;
+    filter:drop-shadow(0 0 14px #FF4FA3);
+}
+.particle {
+    fill:#B6FF4A;
+    filter:drop-shadow(0 0 7px #B6FF4A);
+}
+@media(max-width:600px) {
+    .page {padding:12px;}
+}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<a href="index.html">&larr; Back to Analog Lab</a>
+
+<h1>Resistors in Series with LED</h1>
+<p>Study how resistors connected in series control the current through an LED.</p>
+
+<div class="panel">
+<h2>Interactive Circuit</h2>
+
+<svg viewBox="0 0 900 330">
+
+    <!-- Complete circuit wire -->
+    <path class="wire" d="
+        M100 150 H170
+        M230 150 H290
+        M350 150 H410
+        M470 150 H650
+        M710 150 H800 V250 H100 V175
+    "/>
+
+    <!-- Battery -->
+    <line x1="100" y1="125" x2="100" y2="175"
+          stroke="#B6FF4A" stroke-width="5"/>
+    <line x1="115" y1="135" x2="115" y2="165"
+          stroke="#B6FF4A" stroke-width="3"/>
+    <text x="70" y="110" fill="white" font-size="16">Battery</text>
+    <text x="80" y="195" fill="white">+</text>
+
+    <!-- Resistors -->
+    <rect class="component" x="170" y="130" width="60" height="40" rx="5"/>
+    <rect class="component" x="290" y="130" width="60" height="40" rx="5"/>
+    <rect class="component" x="410" y="130" width="60" height="40" rx="5"/>
+
+    <text x="185" y="155" fill="white">R1</text>
+    <text x="305" y="155" fill="white">R2</text>
+    <text x="425" y="155" fill="white">R3</text>
+
+    <!-- LED -->
+    <circle id="ledShape" class="led" cx="680" cy="150" r="30"/>
+    <path d="M665 150 H695 M680 135 V165"
+          stroke="white" stroke-width="3"/>
+    <path d="M688 112 L703 97 M698 119 L713 104"
+          stroke="#FF4FA3" stroke-width="3"/>
+    <text x="665" y="205" fill="white">LED</text>
+
+    <!-- Current direction -->
+    <text x="350" y="65" fill="#B6FF4A" font-size="15">
+        CURRENT FLOW ->
+    </text>
+
+    <!-- Moving particles -->
+    <g id="particles">
+        <circle class="particle" r="5">
+            <animateMotion id="motion1"
+                dur="3s" repeatCount="indefinite"
+                path="M100 150 H800 V250 H100 V150"/>
+        </circle>
+        <circle class="particle" r="5">
+            <animateMotion id="motion2"
+                dur="3s" begin="-1s" repeatCount="indefinite"
+                path="M100 150 H800 V250 H100 V150"/>
+        </circle>
+        <circle class="particle" r="5">
+            <animateMotion id="motion3"
+                dur="3s" begin="-2s" repeatCount="indefinite"
+                path="M100 150 H800 V250 H100 V150"/>
+        </circle>
+        <circle class="particle" r="5">
+            <animateMotion id="motion4"
+                dur="3s" begin="-1.5s" repeatCount="indefinite"
+                path="M100 150 H800 V250 H100 V150"/>
+        </circle>
+    </g>
+
+</svg>
+
+<div class="grid">
+    <div class="reading">
+        LED Status: <span class="status" id="ledStatus">ON</span>
+    </div>
+    <div class="reading">
+        Circuit Current:
+        <span class="value" id="currentDisplay">16.67 mA</span>
+    </div>
+    <div class="reading">
+        Particle Animation:
+        <span class="value" id="animationStatus">Running</span>
+    </div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Adjust Circuit Values</h2>
+
+<div class="grid">
+
+<div>
+<label>Supply Voltage (V)</label>
+<input type="number" id="voltage" min="0" max="24" step="0.5" value="12">
+</div>
+
+<div>
+<label>LED Forward Voltage (V)</label>
+<input type="number" id="vf" min="1" max="3.5" step="0.1" value="2">
+</div>
+
+<div>
+<label>R1 Resistance (Ω;)</label>
+<input type="number" id="r1" min="10" max="5000" value="100">
+</div>
+
+<div>
+<label>R2 Resistance (Ω;)</label>
+<input type="number" id="r2" min="10" max="5000" value="200">
+</div>
+
+<div>
+<label>R3 Resistance (Ω;)</label>
+<input type="number" id="r3" min="10" max="5000" value="300">
+</div>
+
+</div>
+</div>
+
+<div class="panel">
+<h2>Live Calculations</h2>
+
+<div class="grid">
+<div class="reading">Total Resistance: <b id="rt">600 Ω;</b></div>
+<div class="reading">Resistor Voltage: <b id="vr">10 V</b></div>
+<div class="reading">LED Voltage: <b id="vled">2 V</b></div>
+<div class="reading">Circuit Current: <b id="i">16.67 mA</b></div>
+<div class="reading">Voltage across R1: <b id="v1">1.67 V</b></div>
+<div class="reading">Voltage across R2: <b id="v2">3.33 V</b></div>
+<div class="reading">Voltage across R3: <b id="v3">5 V</b></div>
+<div class="reading">R1 Power: <b id="p1">0.028 W</b></div>
+<div class="reading">R2 Power: <b id="p2">0.056 W</b></div>
+<div class="reading">R3 Power: <b id="p3">0.083 W</b></div>
+<div class="reading">LED Power: <b id="pled">0.033 W</b></div>
+<div class="reading">Total Resistor Power: <b id="power">0.167 W</b></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Formulae Used</h2>
+<p>Total resistance: R<sub>T</sub> = R1 + R2 + R3</p>
+<p>Circuit current: I = (V<sub>S</sub> &minus; V<sub>LED</sub>) / R<sub>T</sub></p>
+<p>Voltage drop: V = IR</p>
+<p>Resistor power: P = I&sup2;R</p>
+<p>LED power: P<sub>LED</sub> = V<sub>LED</sub> &times; I</p>
+<p>Kirchhoff's Voltage Law:
+V<sub>S</sub> = V<sub>R1</sub> + V<sub>R2</sub> + V<sub>R3</sub> + V<sub>LED</sub>
+</p>
+</div>
+
+</div>
+
+<script>
+const inputIds = ["voltage","vf","r1","r2","r3"];
+
+function calculate() {
+
+    const V = Number(document.getElementById("voltage").value);
+    const Vf = Number(document.getElementById("vf").value);
+    const R1 = Number(document.getElementById("r1").value);
+    const R2 = Number(document.getElementById("r2").value);
+    const R3 = Number(document.getElementById("r3").value);
+
+    if (![V,Vf,R1,R2,R3].every(Number.isFinite) ||
+        V < 0 || Vf <= 0 || R1 <= 0 || R2 <= 0 || R3 <= 0) {
+        return;
+    }
+
+    const Rt = R1 + R2 + R3;
+    const I = V > Vf ? (V - Vf) / Rt : 0;
+
+    const VR1 = I * R1;
+    const VR2 = I * R2;
+    const VR3 = I * R3;
+
+    const P1 = I * I * R1;
+    const P2 = I * I * R2;
+    const P3 = I * I * R3;
+    const PLED = I * Vf;
+    const totalPower = P1 + P2 + P3;
+
+    const ledOn = I > 0;
+    const fmt = n => Number(n.toFixed(3));
+
+    document.getElementById("rt").textContent = Rt + " Ω;";
+    document.getElementById("vr").textContent = fmt(I * Rt) + " V";
+    document.getElementById("vled").textContent = ledOn ? Vf + " V" : "0 V";
+
+    document.getElementById("i").textContent = fmt(I * 1000) + " mA";
+    document.getElementById("currentDisplay").textContent = fmt(I * 1000) + " mA";
+
+    document.getElementById("v1").textContent = fmt(VR1) + " V";
+    document.getElementById("v2").textContent = fmt(VR2) + " V";
+    document.getElementById("v3").textContent = fmt(VR3) + " V";
+
+    document.getElementById("p1").textContent = fmt(P1) + " W";
+    document.getElementById("p2").textContent = fmt(P2) + " W";
+    document.getElementById("p3").textContent = fmt(P3) + " W";
+    document.getElementById("pled").textContent = fmt(PLED) + " W";
+    document.getElementById("power").textContent = fmt(totalPower) + " W";
+
+    document.getElementById("ledStatus").textContent = ledOn ? "ON" : "OFF";
+    document.getElementById("ledShape").classList.toggle("on", ledOn);
+
+    // Adjust particle speed according to current.
+    const particles = document.querySelectorAll("#particles animateMotion");
+    const particleGroup = document.getElementById("particles");
+
+    particleGroup.style.display = ledOn ? "block" : "none";
+
+    document.getElementById("animationStatus").textContent =
+        ledOn ? "Running" : "Stopped";
+
+    const duration = I > 0
+        ? Math.max(0.5, Math.min(8, 3 * (0.01667 / I)))
+        : 3;
+
+    particles.forEach(particle => {
+        particle.setAttribute("dur", duration + "s");
+    });
+}
+
+inputIds.forEach(id => {
+    document.getElementById(id).addEventListener("input", calculate);
+});
+
+calculate();
+</script>
+
+</body>
+</html>
+
+

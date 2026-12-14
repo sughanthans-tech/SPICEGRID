@@ -1,0 +1,404 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Batteries in Series | SPICEGRID</title>
+<link rel="stylesheet" href="../css/style.css">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b20;color:#f3f6ff;font-family:Arial,sans-serif}
+.page{max-width:1150px;margin:auto;padding:28px 20px 60px}
+nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:15px;margin-bottom:28px}
+nav a{color:#00d9ff;text-decoration:none;font-weight:bold}
+h1{font-size:clamp(28px,5vw,42px);margin:10px 0}
+.subtitle,.note{color:#aab7d4;line-height:1.7}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:#111832;border:1px solid #29375c;border-radius:16px;padding:22px;margin-top:22px}
+.panel h2{color:#00d9ff;margin-top:0;font-size:21px}
+.control{margin:20px 0}
+.control label{display:flex;justify-content:space-between;gap:10px;align-items:center;color:#dce7ff;margin-bottom:9px}
+input[type=range]{width:100%;accent-color:#00d9ff}
+input[type=number]{width:100px;background:#080f27;color:white;border:1px solid #3c527e;border-radius:7px;padding:8px}
+button{background:#00d9ff;color:#061020;border:0;border-radius:9px;padding:11px 17px;font-weight:bold;cursor:pointer}
+button:hover{background:#a6f3ff}
+.diagram{width:100%;height:auto;background:#080f27;border-radius:12px}
+.value-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.value{background:#0b122b;padding:15px;border-radius:10px;border:1px solid #29375c}
+.value span{display:block;color:#9eaccb;font-size:13px;margin-bottom:8px}
+.value strong{font-size:21px;color:#b6ff4a}
+.equation{background:#080f27;padding:15px;border-radius:9px;line-height:1.9;color:#dce7ff;margin-top:12px;overflow-wrap:anywhere}
+.status{color:#b6ff4a}
+.off{color:#ff7a9c}
+.wire{stroke:#00d9ff;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.particle{fill:#b6ff4a;filter:drop-shadow(0 0 7px #b6ff4a)}
+.component-label{fill:#eaf2ff;font-size:15px;font-weight:bold}
+@media(max-width:750px){
+.layout{grid-template-columns:1fr}
+.page{padding:18px 13px}
+.panel{padding:16px}
+}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<nav>
+<a href="index.html">&larr; Analog Laboratory</a>
+<a href="../index.html">SPICEGRID Home</a>
+</nav>
+
+<h1>Batteries in Series</h1>
+<p class="subtitle">
+Study how two batteries connected in series increase the total
+voltage supplied to a resistor and LED.
+</p>
+
+<div class="layout">
+
+<section class="panel">
+<h2>Simulation Controls</h2>
+
+<div class="control">
+<label for="cellNum">
+Voltage of Each Battery (V)
+<input id="cellNum" type="number" min="0.5" max="12" step="0.5" value="1.5">
+</label>
+<input id="cell" type="range" min="0.5" max="12" step="0.5" value="1.5">
+</div>
+
+<div class="control">
+<label for="resistorNum">
+Series Resistance (&Omega;)
+<input id="resistorNum" type="number" min="10" max="2200" step="10" value="220">
+</label>
+<input id="resistor" type="range" min="10" max="2200" step="10" value="220">
+</div>
+
+<div class="control">
+<label for="vfNum">
+LED Forward Voltage (V)
+<input id="vfNum" type="number" min="1" max="3.5" step="0.1" value="2">
+</label>
+<input id="vf" type="range" min="1" max="3.5" step="0.1" value="2">
+</div>
+
+<button id="reset">Reset Simulation</button>
+
+<div class="equation">
+<strong>Series battery connection</strong><br>
+Battery 1 negative -> Battery 2 positive<br>
+Total voltage = V1 + V2
+</div>
+</section>
+
+<section class="panel">
+<h2>Series Circuit Diagram</h2>
+
+<svg class="diagram" viewBox="0 0 700 470"
+role="img" aria-label="Two batteries connected in series with one resistor and one LED">
+
+<defs>
+<filter id="ledGlow">
+<feGaussianBlur stdDeviation="6" result="blur"/>
+<feMerge>
+<feMergeNode in="blur"/>
+<feMergeNode in="SourceGraphic"/>
+</feMerge>
+</filter>
+</defs>
+
+<!-- CIRCUIT WIRES -->
+<g class="wire">
+
+<!-- Battery 1 positive to resistor -->
+<path d="M140 145 V80 H260"/>
+
+<!-- Resistor to LED -->
+<path d="M390 80 H510"/>
+
+<!-- LED to return wire and Battery 2 negative -->
+<path d="M550 80 H610 V360 H140 V265"/>
+
+<!-- Battery 1 negative to Battery 2 positive -->
+<path d="M140 165 V245"/>
+
+</g>
+
+<!-- RESISTOR -->
+<rect x="260" y="58" width="130" height="44" rx="6"
+fill="#15213d" stroke="#b6ff4a" stroke-width="3"/>
+
+<text x="325" y="48" text-anchor="middle" class="component-label">
+RESISTOR
+</text>
+
+<text x="325" y="86" text-anchor="middle"
+fill="#b6ff4a" font-size="16">R</text>
+
+<!-- LED -->
+<g id="led">
+<circle cx="530" cy="80" r="20"
+fill="#25304c" stroke="#ff4fa3" stroke-width="3"/>
+<path d="M515 65 L545 95 M545 65 L515 95"
+stroke="white" stroke-width="2"/>
+</g>
+
+<text x="530" y="48" text-anchor="middle" class="component-label">
+LED
+</text>
+
+<!-- BATTERY 1: PLATES 20 PX APART -->
+<g stroke="#b6ff4a" stroke-width="4">
+<path d="M105 145 H175"/>
+<path d="M120 165 H160"/>
+</g>
+
+<g fill="#eaf2ff" font-size="14" font-weight="bold">
+<text x="82" y="150">+</text>
+<text x="82" y="170">&minus;</text>
+<text x="190" y="160">BATTERY 1</text>
+</g>
+
+<!-- BATTERY 2: PLATES 20 PX APART -->
+<g stroke="#b6ff4a" stroke-width="4">
+<path d="M105 245 H175"/>
+<path d="M120 265 H160"/>
+</g>
+
+<g fill="#eaf2ff" font-size="14" font-weight="bold">
+<text x="82" y="250">+</text>
+<text x="82" y="270">&minus;</text>
+<text x="190" y="260">BATTERY 2</text>
+</g>
+
+<!-- SERIES CONNECTION LABEL -->
+<text x="210" y="205" fill="#9eaccb" font-size="12">
+Series link
+</text>
+
+<!-- CURRENT PARTICLES -->
+<g id="particles">
+
+<circle class="particle" r="5">
+<animateMotion dur="3s" repeatCount="indefinite"
+path="M140 145 V80 H260 H390 H510 H550 H610 V360 H140 V265 V245 V165 V145"/>
+</circle>
+
+<circle class="particle" r="5">
+<animateMotion dur="3s" begin="-1s" repeatCount="indefinite"
+path="M140 145 V80 H260 H390 H510 H550 H610 V360 H140 V265 V245 V165 V145"/>
+</circle>
+
+<circle class="particle" r="5">
+<animateMotion dur="3s" begin="-2s" repeatCount="indefinite"
+path="M140 145 V80 H260 H390 H510 H550 H610 V360 H140 V265 V245 V165 V145"/>
+</circle>
+
+</g>
+
+<!-- CONNECTION POINTS -->
+<g fill="#00d9ff">
+<circle cx="140" cy="145" r="5"/>
+<circle cx="140" cy="165" r="5"/>
+<circle cx="140" cy="245" r="5"/>
+<circle cx="140" cy="265" r="5"/>
+<circle cx="140" cy="360" r="5"/>
+<circle cx="610" cy="360" r="5"/>
+</g>
+
+<text x="350" y="410" text-anchor="middle"
+fill="#9eaccb" font-size="15">
+Two batteries connected in series
+</text>
+
+<text x="350" y="438" text-anchor="middle"
+fill="#b6ff4a" font-size="15" id="diagramVoltage">
+Total Battery Voltage = 3 V
+</text>
+
+</svg>
+
+<p class="note">
+Green particles represent conventional current. They travel through
+the resistor and LED, return through the two batteries, and complete
+the circuit.
+</p>
+</section>
+
+</div>
+
+<section class="panel">
+<h2>Live Results</h2>
+
+<div class="value-grid">
+<div class="value">
+<span>Total Battery Voltage</span>
+<strong id="totalV">3 V</strong>
+</div>
+
+<div class="value">
+<span>Circuit Current</span>
+<strong id="current">4.545 mA</strong>
+</div>
+
+<div class="value">
+<span>LED Status</span>
+<strong id="ledStatus" class="status">ON</strong>
+</div>
+
+<div class="value">
+<span>Resistor Power</span>
+<strong id="power">0.00455 W</strong>
+</div>
+</div>
+
+<h2 style="margin-top:24px">Circuit Calculations</h2>
+<div class="equation" id="calculations"></div>
+
+<div class="equation">
+<strong>Formulas</strong><br>
+Total voltage: V = V1 + V2<br>
+Resistor voltage: VR = V &minus; Vf<br>
+Current: I = (V &minus; Vf) / R<br>
+Resistor power: PR = I&sup2;R<br>
+LED power: PLED = Vf &times; I
+</div>
+</section>
+
+<section class="panel">
+<h2>Observation</h2>
+<p class="note" id="observation"></p>
+<p class="note">
+<strong>Note:</strong> This is an idealized educational simulation
+using identical batteries and a constant-forward-voltage LED model.
+</p>
+</section>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function fmt(n,d=3){
+    return Number(n.toFixed(d)).toString();
+}
+
+function bindPair(rangeId,numberId,min,max){
+    const range=$(rangeId);
+    const number=$(numberId);
+
+    range.addEventListener("input",()=>{
+        number.value=range.value;
+        update();
+    });
+
+    number.addEventListener("input",()=>{
+        if(number.value==="") return;
+        const v=Number(number.value);
+        if(Number.isFinite(v)){
+            range.value=Math.max(min,Math.min(max,v));
+            update();
+        }
+    });
+
+    number.addEventListener("change",()=>{
+        let v=Number(number.value);
+        v=Math.max(min,Math.min(max,Number.isFinite(v)?v:min));
+        number.value=v;
+        range.value=v;
+        update();
+    });
+}
+
+bindPair("cell","cellNum",0.5,12);
+bindPair("resistor","resistorNum",10,2200);
+bindPair("vf","vfNum",1,3.5);
+
+function setAnimation(current){
+    const group=$("particles");
+    const animations=group.querySelectorAll("animateMotion");
+
+    if(current<=0){
+        group.style.display="none";
+        return;
+    }
+
+    group.style.display="block";
+
+    const referenceCurrent=0.004545;
+    const duration=Math.max(
+        0.6,
+        Math.min(8,3*referenceCurrent/current)
+    );
+
+    animations.forEach(a=>{
+        a.setAttribute("dur",duration+"s");
+    });
+}
+
+function update(){
+    const cell=Number($("cell").value);
+    const R=Number($("resistor").value);
+    const vf=Number($("vf").value);
+
+    const totalV=2*cell;
+    const ledOn=totalV>vf;
+    const resistorV=ledOn?totalV-vf:0;
+    const current=ledOn?resistorV/R:0;
+
+    const resistorPower=current*current*R;
+    const ledPower=current*vf;
+
+    $("totalV").textContent=fmt(totalV,2)+" V";
+    $("current").textContent=fmt(current*1000,3)+" mA";
+    $("power").textContent=fmt(resistorPower,5)+" W";
+
+    $("ledStatus").textContent=ledOn?"ON":"OFF";
+    $("ledStatus").className=ledOn?"status":"off";
+
+    $("led").style.opacity=ledOn?"1":"0.18";
+    $("led").style.filter=ledOn?"url(#ledGlow)":"none";
+
+    $("diagramVoltage").textContent=
+        "Total Battery Voltage = "+fmt(totalV,2)+" V";
+
+    setAnimation(current);
+
+    $("calculations").innerHTML=
+        `<strong>Step 1: Total battery voltage</strong><br>
+        V = ${fmt(cell,2)} + ${fmt(cell,2)} = ${fmt(totalV,2)} V<br><br>
+        <strong>Step 2: Voltage across resistor</strong><br>
+        VR = V &minus; Vf = ${fmt(totalV,2)} &minus; ${fmt(vf,2)} = ${fmt(resistorV,2)} V<br><br>
+        <strong>Step 3: Circuit current</strong><br>
+        I = VR / R = ${fmt(resistorV,2)} / ${fmt(R,2)} = ${fmt(current*1000,3)} mA<br><br>
+        <strong>Step 4: Resistor power</strong><br>
+        PR = I&sup2;R = ${fmt(resistorPower,5)} W<br><br>
+        <strong>Step 5: LED power</strong><br>
+        PLED = Vf &times; I = ${fmt(ledPower,5)} W`;
+
+    $("observation").textContent=ledOn
+        ? `Two ${fmt(cell,2)} V batteries connected in series produce ${fmt(totalV,2)} V. The LED is ON and the circuit current is ${fmt(current*1000,3)} mA.`
+        : `The total battery voltage is ${fmt(totalV,2)} V, which is not greater than the LED forward voltage of ${fmt(vf,2)} V. The LED is OFF in this idealized model.`;
+}
+
+$("reset").addEventListener("click",()=>{
+    $("cell").value=1.5;
+    $("cellNum").value=1.5;
+    $("resistor").value=220;
+    $("resistorNum").value=220;
+    $("vf").value=2;
+    $("vfNum").value=2;
+    update();
+});
+
+update();
+</script>
+
+</body>
+</html>
+
+

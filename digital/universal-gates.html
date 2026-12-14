@@ -1,0 +1,1425 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08131c">
+  <title>4-Variable Boolean Logic Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #08131c;
+      --panel: #10212c;
+      --panel-deep: #091821;
+      --line: #28434f;
+      --text: #e8f4f3;
+      --muted: #9ab2ba;
+      --cyan: #54e6d0;
+      --lime: #c4f06b;
+      --amber: #ffc96b;
+      --red: #ff7580;
+      --blue: #70aaff;
+      --violet: #c18cff;
+      --pink: #ff8fc9;
+      --teal: #4ee0b6;
+      --orange: #ff9a68;
+      --radius: 16px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--page);
+      color: var(--text);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(32, 99, 103, .2), transparent 35rem),
+        radial-gradient(ellipse at 100% 12%, rgba(43, 69, 108, .17), transparent 34rem),
+        var(--page);
+    }
+    button, select { font: inherit; }
+    .page { width: min(1360px, calc(100% - 36px)); margin: 0 auto; padding: 36px 0 56px; }
+    header { display: flex; align-items: flex-start; justify-content: space-between; gap: 22px; margin-bottom: 24px; }
+    .eyebrow { color: var(--cyan); font-size: .73rem; font-weight: 850; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 8px 0 9px; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.08; letter-spacing: -.05em; }
+    .intro { max-width: 820px; margin: 0; color: var(--muted); line-height: 1.6; }
+    .model-badge { flex: 0 0 auto; margin-top: 12px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 999px; color: #b7c9cd; font-size: .74rem; }
+    .section-tabs { position: sticky; top: 8px; z-index: 4; display: flex; gap: 8px; margin-bottom: 18px; padding: 5px; border: 1px solid var(--line); border-radius: 12px; background: rgba(9, 24, 33, .94); }
+    .section-tab { flex: 1; padding: 11px 14px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; font-weight: 800; text-align: center; }
+    .section-tab[aria-selected="true"] { border-color: rgba(84, 230, 208, .35); background: rgba(84, 230, 208, .1); color: var(--cyan); }
+    .section-tab:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+    .tab-panel[hidden] { display: none; }
+    .panel {
+      min-width: 0; padding: 21px; border: 1px solid rgba(115, 160, 174, .18);
+      border-radius: var(--radius); background: linear-gradient(145deg, rgba(18, 38, 50, .98), rgba(11, 26, 35, .98));
+      box-shadow: 0 16px 38px rgba(0, 0, 0, .16);
+    }
+    .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+    .panel-heading h2 { margin: 0; font-size: 1.08rem; }
+    .panel-heading p { margin: 5px 0 0; color: var(--muted); font-size: .81rem; line-height: 1.5; }
+    .section-index { color: #6d8993; font-size: .69rem; font-weight: 850; letter-spacing: .12em; white-space: nowrap; }
+    .top-grid { display: grid; grid-template-columns: minmax(390px, .92fr) minmax(400px, 1.08fr); gap: 17px; align-items: start; }
+    .table-wrap { border: 1px solid rgba(115, 160, 174, .12); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; text-align: center; }
+    .truth-table { font-size: .78rem; }
+    th { position: sticky; top: 0; z-index: 1; padding: 8px 6px; background: #152b36; color: var(--muted); font-size: .69rem; font-weight: 750; }
+    td { padding: 4px 5px; border-top: 1px solid rgba(115, 160, 174, .1); font-variant-numeric: tabular-nums; }
+    .truth-table td:first-child { color: #c3d4d7; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .truth-table tr.live-row { background: rgba(112, 170, 255, .1); box-shadow: inset 3px 0 var(--blue); }
+    .truth-table tr.live-row td { color: #dceaff; }
+    .truth-table .output-cell { width: 58px; }
+    .value-toggle {
+      min-width: 38px; padding: 5px 8px; border: 1px solid #3b5863; border-radius: 8px;
+      background: #172d38; color: #d2e0e2; cursor: pointer; font-weight: 850;
+    }
+    .value-toggle:hover { border-color: var(--cyan); }
+    .value-toggle[aria-pressed="true"] { border-color: var(--cyan); color: var(--cyan); background: rgba(40, 120, 110, .28); }
+    button:focus-visible, select:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+    .table-note { margin: 10px 0 0; color: var(--muted); font-size: .76rem; line-height: 1.5; }
+
+    .map-outer { display: grid; grid-template-columns: 35px minmax(0, 1fr); gap: 7px; max-width: 560px; margin: 15px auto 0; }
+    .map-side { display: grid; grid-template-rows: 41px repeat(4, 66px); align-items: center; justify-items: center; color: var(--muted); font-size: .7rem; }
+    .map-side strong { color: #c4d5d9; font-size: .69rem; }
+    .map-main { min-width: 0; }
+    .map-cd { height: 14px; color: #c4d5d9; font: 800 .69rem ui-monospace, SFMono-Regular, Consolas, monospace; text-align: center; }
+    .map-cols { display: grid; grid-template-columns: repeat(4, 1fr); height: 27px; align-items: center; text-align: center; color: var(--muted); font: .71rem ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .map-grid { display: grid; grid-template-columns: repeat(4, minmax(48px, 1fr)); grid-template-rows: repeat(4, 66px); overflow: hidden; border: 1px solid #35515e; border-radius: 11px; }
+    .map-cell { position: relative; display: grid; place-items: center; border-right: 1px solid #35515e; border-bottom: 1px solid #35515e; background: #11242e; color: #adc2c8; font: 850 1rem ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .map-cell:nth-child(4n) { border-right: 0; }
+    .map-cell:nth-last-child(-n+4) { border-bottom: 0; }
+    .map-cell.is-one { background: rgba(84, 230, 208, .1); color: var(--cyan); }
+    .map-cell .minterm-id { position: absolute; top: 5px; left: 6px; color: #718b95; font: .56rem ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .map-cell .markers { position: absolute; right: 4px; bottom: 4px; display: flex; gap: 3px; }
+    .map-marker { width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 7px currentColor; }
+    .group-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px 12px; margin-top: 11px; color: var(--muted); font-size: .7rem; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+
+    .analysis-grid { display: grid; grid-template-columns: minmax(310px, .8fr) minmax(0, 1.2fr); gap: 17px; margin-top: 17px; align-items: stretch; }
+    .expression-box { padding: 13px 15px; border: 1px solid rgba(84, 230, 208, .18); border-radius: 11px; background: rgba(4, 16, 23, .48); }
+    .expression-label { color: var(--muted); font-size: .67rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .expression { overflow-wrap: anywhere; margin: 5px 0 12px; color: var(--cyan); font: .92rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .expression:last-child { margin-bottom: 0; }
+    .minterm-expression { color: #d1dfe2; font-size: .81rem; }
+    .mode-row { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-bottom: 12px; }
+    .mode-row label { color: #d5e2e4; font-size: .8rem; font-weight: 750; }
+    select {
+      min-width: 220px; padding: 9px 32px 9px 11px; border: 1px solid #3b5863; border-radius: 9px;
+      background: #132a35; color: var(--text); cursor: pointer;
+    }
+    .network-frame, .xor-svg-frame { overflow: hidden; border: 1px solid rgba(115, 160, 174, .15); border-radius: 11px; background: var(--panel-deep); }
+    #universal-circuit { display: block; width: 100%; height: auto; }
+    .network-svg text, .xor-svg text { fill: #c5d6d9; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; }
+    .network-svg .small, .xor-svg .small { fill: #8ea7af; font-size: 9px; }
+    .network-svg .wire, .xor-svg .wire { fill: none; stroke: #76909a; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .network-svg .wire.high, .xor-svg .wire.high { stroke: var(--lime); }
+    .network-svg .input-port, .xor-svg .input-port { fill: #152a34; stroke: var(--blue); stroke-width: 1.5; }
+    .network-svg .gate-body, .xor-svg .gate-body { fill: #142a35; stroke: var(--cyan); stroke-width: 1.6; }
+    .network-svg .gate-label, .xor-svg .gate-label { fill: var(--cyan); font-size: 10px; font-weight: 850; }
+    .network-svg .bubble, .xor-svg .bubble { fill: var(--panel-deep); stroke: var(--cyan); stroke-width: 1.5; }
+    .network-svg .gate-pin, .xor-svg .gate-pin { fill: var(--panel-deep); stroke: var(--cyan); stroke-width: 1.5; }
+    .network-svg .terminal, .xor-svg .terminal { fill: var(--lime); stroke: #efffd3; stroke-width: 1.5; }
+    .network-svg .resistor, .xor-svg .resistor { fill: #182e38; stroke: var(--amber); stroke-width: 1.5; }
+    .network-svg .led, .xor-svg .led { fill: #26363a; stroke: #71858a; stroke-width: 2; }
+    .network-svg .led.on, .xor-svg .led.on { fill: var(--lime); stroke: #f0ffd7; filter: drop-shadow(0 0 8px rgba(196, 240, 107, .8)); }
+    .circuit-note { margin: 9px 0 0; color: var(--muted); font-size: .75rem; line-height: 1.5; }
+
+    .live-panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: center; margin: 0 0 17px; border-color: rgba(84, 230, 208, .23); }
+    .live-controls { display: flex; flex-wrap: wrap; gap: 12px 17px; margin-top: 13px; }
+    .live-input { display: inline-flex; align-items: center; gap: 8px; color: #d6e3e5; font-size: .82rem; }
+    .live-input-name { color: var(--cyan); font-weight: 850; }
+    .live-switch {
+      display: inline-flex; width: 52px; height: 29px; align-items: center; justify-content: flex-start;
+      padding: 3px; border: 1px solid #435d67; border-radius: 99px; background: #1b303a; cursor: pointer;
+    }
+    .live-switch[aria-checked="true"] { justify-content: flex-end; border-color: var(--cyan); background: rgba(39, 125, 115, .45); }
+    .switch-knob { width: 21px; height: 21px; border-radius: 50%; background: #a4b8bc; box-shadow: 0 2px 6px #0008; }
+    .live-switch[aria-checked="true"] .switch-knob { background: var(--cyan); box-shadow: 0 0 10px rgba(84, 230, 208, .5); }
+    .switch-state { min-width: 10px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .output-readout { display: flex; align-items: center; gap: 11px; min-width: 125px; justify-content: flex-end; }
+    .output-led { width: 23px; height: 23px; flex: 0 0 auto; border: 2px solid #52666c; border-radius: 50%; background: #29373b; box-shadow: inset 0 0 8px #0009; transition: .15s ease; }
+    .output-led.on { border-color: #e7ffc1; background: var(--lime); box-shadow: 0 0 7px var(--lime), 0 0 20px rgba(196, 240, 107, .75); }
+    .output-value { color: var(--red); font: 850 1.55rem ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .output-value.on { color: var(--lime); }
+    .reset-row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+    .reset-button {
+      padding: 8px 11px; border: 1px solid #405b66; border-radius: 8px; background: #142a35;
+      color: #d7e5e6; cursor: pointer; font-size: .74rem; font-weight: 750;
+    }
+    .reset-button:hover { border-color: var(--amber); color: var(--amber); }
+
+    .xor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; margin-top: 18px; }
+    .xor-card { min-width: 0; border-top: 2px solid var(--accent, var(--violet)); }
+    .xor-card[data-xor="nand"] { --accent: #ff8fc9; }
+    .xor-card[data-xor="nor"] { --accent: #70aaff; }
+    .xor-card[data-xor="nand-xnor"] { --accent: #ffc96b; }
+    .xor-card[data-xor="nor-xnor"] { --accent: #c18cff; }
+    .xor-card .panel-heading h2 { color: var(--accent); }
+    .xor-switches { display: flex; gap: 14px; margin: 0 0 12px; }
+    .xor-truth { margin-top: 12px; }
+    .xor-truth tr.current { background: rgba(112, 170, 255, .12); color: #e1edff; box-shadow: inset 3px 0 var(--blue); }
+    .xor-output { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--muted); font-size: .77rem; }
+    .xor-output strong { color: var(--red); font: 850 1.05rem ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .xor-output strong.on { color: var(--lime); }
+    .xor-led { width: 14px; height: 14px; border: 2px solid #52666c; border-radius: 50%; background: #29373b; }
+    .xor-led.on { border-color: #e7ffc1; background: var(--lime); box-shadow: 0 0 8px var(--lime); }
+    .xor-reset { margin-left: auto; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    .gate-section .section-intro { margin: 0 0 16px; color: var(--muted); font-size: .83rem; line-height: 1.55; }
+    .gate-section .circuits-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .gate-section .gate-card {
+      min-width: 0; padding: 18px; border: 1px solid rgba(115, 160, 174, .18);
+      border-radius: 15px; background: linear-gradient(145deg, rgba(18, 38, 50, .98), rgba(11, 26, 35, .98));
+      box-shadow: 0 16px 38px rgba(0, 0, 0, .16);
+    }
+    .gate-section .card-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .gate-section .card-heading h2 { margin: 0; font-size: 1rem; }
+    .gate-section .card-heading p { margin: 5px 0 0; color: var(--muted); font-size: .76rem; line-height: 1.45; }
+    .gate-section .gate-chip { flex: 0 0 auto; padding: 5px 8px; border: 1px solid rgba(84, 230, 208, .25); border-radius: 999px; color: var(--cyan); font-size: .62rem; font-weight: 850; letter-spacing: .08em; }
+    .gate-section .input-controls { display: flex; flex-wrap: wrap; gap: 9px 16px; margin: 0 0 12px; }
+    .gate-section .input-control { display: inline-flex; align-items: center; gap: 8px; color: #d6e3e5; font-size: .77rem; }
+    .gate-section .input-name { color: var(--cyan); font-weight: 850; }
+    .gate-section .input-toggle {
+      display: inline-flex; min-width: 78px; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 9px; border: 1px solid #435d67; border-radius: 8px; background: #172d38;
+      color: #d2e0e2; cursor: pointer; font-size: .7rem; font-weight: 800;
+    }
+    .gate-section .input-toggle[aria-pressed="true"] { border-color: var(--cyan); color: var(--cyan); background: rgba(39, 125, 115, .25); }
+    .gate-section .input-toggle .bit { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .gate-section .diagram-frame { overflow-x: auto; border: 1px solid rgba(115, 160, 174, .15); border-radius: 10px; background: var(--panel-deep); }
+    .gate-section .logic-svg { display: block; width: 100%; min-width: 620px; height: auto; }
+    .gate-section .logic-svg text { fill: #c5d6d9; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .gate-section .logic-svg .small { fill: #8ea7af; font-size: 10px; }
+    .gate-section .logic-svg .wire { fill: none; stroke: #76909a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .gate-section .logic-svg .wire.high { stroke: var(--lime); filter: drop-shadow(0 0 3px rgba(196, 240, 107, .55)); }
+    .gate-section .logic-svg .gate-body { fill: #142a35; stroke: var(--cyan); stroke-width: 2; }
+    .gate-section .logic-svg .gate-label { fill: var(--cyan); font-size: 11px; font-weight: 850; text-anchor: middle; }
+    .gate-section .logic-svg .bubble { fill: var(--panel-deep); stroke: var(--cyan); stroke-width: 2; }
+    .gate-section .logic-svg .switch-dot { fill: #8ea7af; stroke: #c5d6d9; stroke-width: 1; }
+    .gate-section .logic-svg .switch-lever { fill: none; stroke: #8ea7af; stroke-width: 2.2; stroke-linecap: round; }
+    .gate-section .logic-svg .switch-lever.on { stroke: var(--lime); }
+    .gate-section .logic-svg .junction { fill: #8ea7af; stroke: var(--panel-deep); stroke-width: 1; }
+    .gate-section .logic-svg .junction.high { fill: var(--lime); }
+    .gate-section .logic-svg .output-led-svg { fill: #26363a; stroke: #71858a; stroke-width: 2; }
+    .gate-section .logic-svg .output-led-svg.on { fill: var(--lime); stroke: #f0ffd7; filter: drop-shadow(0 0 7px rgba(196, 240, 107, .8)); }
+    .gate-section .logic-svg .output-text { fill: var(--muted); font-size: 11px; font-weight: 800; }
+    .gate-section .logic-svg .output-text.high { fill: var(--lime); }
+    .gate-section .output-readout { display: flex; align-items: center; gap: 9px; margin-top: 11px; color: var(--muted); font-size: .76rem; }
+    .gate-section .output-led { width: 14px; height: 14px; flex: 0 0 auto; border: 2px solid #52666c; border-radius: 50%; background: #29373b; }
+    .gate-section .output-led.on { border-color: #e7ffc1; background: var(--lime); box-shadow: 0 0 8px var(--lime); }
+    .gate-section .output-readout strong { color: var(--red); font: 850 1rem ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .gate-section .output-readout strong.high { color: var(--lime); }
+    .gate-section .formula { margin-left: auto; color: #9ab2ba; font: .72rem ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .gate-section .gate-truth { margin-top: 12px; }
+    .gate-section .gate-truth th, .gate-section .gate-truth td { padding: 6px; }
+    .gate-section .gate-truth tr.current { background: rgba(112, 170, 255, .12); color: #e1edff; box-shadow: inset 3px 0 var(--blue); }
+    .gate-section .gate-reset { margin-top: 10px; }
+    .gate-section .page-footer { margin-top: 24px; padding-top: 14px; border-top: 1px solid rgba(40, 67, 79, .7); color: #718b95; font-size: .72rem; }
+
+    @media (max-width: 1000px) {
+      .top-grid, .analysis-grid, .xor-grid { grid-template-columns: 1fr; }
+      .map-panel { min-height: 0; }
+      .gate-section .circuits-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .page { width: min(100% - 22px, 580px); padding-top: 24px; }
+      header { display: block; }
+      .model-badge { display: inline-block; margin-top: 14px; }
+      .section-tabs { gap: 5px; }
+      .section-tab { padding: 10px 7px; font-size: .82rem; }
+      .panel { padding: 16px 13px; }
+      .map-outer { grid-template-columns: 29px minmax(0, 1fr); gap: 4px; }
+      .map-side { grid-template-rows: 25px repeat(4, 58px); }
+      .map-grid { grid-template-columns: repeat(4, minmax(40px, 1fr)); grid-template-rows: repeat(4, 58px); }
+      .live-panel { grid-template-columns: 1fr; }
+      .output-readout { justify-content: flex-start; }
+      .reset-row { justify-content: flex-start; }
+      .mode-row select { width: 100%; }
+      .xor-card .panel-heading { gap: 8px; }
+      .gate-section .gate-card { padding: 14px; }
+      .gate-section .formula { width: 100%; margin-left: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div>
+        <div class="eyebrow">Digital logic - interactive bench</div>
+        <h1>4-Variable Boolean Logic Lab</h1>
+        <p class="intro">Define F in the truth table, group minterms on the Gray-code Karnaugh map, and explore independent XOR and XNOR networks made from universal gates.</p>
+      </div>
+      <div class="model-badge">Digital Boolean model - no SPICE simulation</div>
+    </header>
+
+    <nav class="section-tabs" role="tablist" aria-label="Logic simulator sections">
+      <button class="section-tab" id="tab-kmap" type="button" role="tab" aria-controls="section-kmap" aria-selected="true" tabindex="0">4-Variable K-Map</button>
+      <button class="section-tab" id="tab-xor" type="button" role="tab" aria-controls="section-xor" aria-selected="false" tabindex="-1">XOR / XNOR Circuits</button>
+      <button class="section-tab" id="tab-gates" type="button" role="tab" aria-controls="section-gates" aria-selected="false" tabindex="-1">Universal Gates</button>
+    </nav>
+
+    <section class="tab-panel" id="section-kmap" role="tabpanel" aria-labelledby="tab-kmap" tabindex="0">
+      <section class="panel live-panel" aria-labelledby="live-title">
+        <div>
+          <div class="panel-heading" style="margin-bottom:0">
+            <div><h2 id="live-title">Live input switches</h2><p>Set A, B, C, and D to test the generated gate network.</p></div>
+            <span class="section-index">TEST INPUTS</span>
+          </div>
+          <div class="live-controls" id="live-controls"></div>
+          <div class="reset-row">
+            <button class="reset-button" id="reset-live" type="button">Reset live inputs</button>
+            <button class="reset-button" id="reset-function" type="button">Reset function outputs</button>
+          </div>
+        </div>
+        <div class="output-readout" role="status" aria-live="polite">
+          <span class="output-led" id="main-led" aria-hidden="true"></span>
+          <div><div class="expression-label">Generated output F</div><strong class="output-value" id="main-output">0</strong></div>
+        </div>
+      </section>
+
+    <section class="top-grid" aria-label="Four-variable function and Karnaugh map">
+      <article class="panel">
+        <div class="panel-heading">
+          <div><h2>Truth table</h2><p>Toggle an F value to define the 4-variable function.</p></div>
+          <span class="section-index">01 / FUNCTION</span>
+        </div>
+        <div class="table-wrap">
+          <table class="truth-table" aria-label="Four-variable truth table">
+            <thead>
+              <tr><th scope="col">ABCD</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">D</th><th scope="col">m</th><th scope="col">F</th></tr>
+            </thead>
+            <tbody id="truth-rows"></tbody>
+          </table>
+        </div>
+        <p class="table-note">Rows are ordered 0000 through 1111. The blue row follows the independent live input switches.</p>
+      </article>
+
+      <article class="panel map-panel">
+        <div class="panel-heading">
+          <div><h2>4 &times; 4 Karnaugh map</h2><p>AB rows and CD columns both use Gray-code order.</p></div>
+          <span class="section-index">02 / K-MAP</span>
+        </div>
+        <div class="map-outer" role="group" aria-label="Four-variable Karnaugh map">
+          <div class="map-side" aria-hidden="true"><strong>AB</strong><span>00</span><span>01</span><span>11</span><span>10</span></div>
+          <div class="map-main">
+            <div class="map-cd" aria-hidden="true">CD</div>
+            <div class="map-cols" aria-hidden="true"><span>00</span><span>01</span><span>11</span><span>10</span></div>
+            <div class="map-grid" id="kmap-grid"></div>
+          </div>
+        </div>
+        <div class="group-legend" id="group-legend" aria-live="polite"></div>
+      </article>
+    </section>
+
+    <section class="analysis-grid" aria-label="Simplified expressions and universal gate circuit">
+      <article class="panel">
+        <div class="panel-heading">
+          <div><h2>Simplified function</h2><p>Groups include valid wrap-around and powers of two.</p></div>
+          <span class="section-index">03 / SOLVE</span>
+        </div>
+        <div class="expression-box">
+          <div class="expression-label">Minterm notation</div>
+          <p class="expression minterm-expression" id="minterm-expression" aria-live="polite"></p>
+          <div class="expression-label">Minimal sum of products</div>
+          <p class="expression" id="sop-expression" aria-live="polite"></p>
+          <div class="expression-label">Minimal product of sums</div>
+          <p class="expression" id="pos-expression" aria-live="polite"></p>
+        </div>
+      </article>
+      <article class="panel">
+        <div class="panel-heading">
+          <div><h2>Universal-gate network</h2><p>The selected network is generated from the simplified expression.</p></div>
+          <span class="section-index">04 / IMPLEMENT</span>
+        </div>
+        <div class="mode-row">
+          <label for="gate-mode">Circuit mode</label>
+          <select id="gate-mode">
+            <option value="NAND">NAND-only circuit</option>
+            <option value="NOR">NOR-only circuit</option>
+          </select>
+        </div>
+        <div class="network-frame">
+          <svg id="universal-circuit" class="network-svg" role="img" aria-label="Generated universal-gate circuit" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <p class="circuit-note">Every logic element in the diagram is the selected NAND or NOR gate type. Gate outputs and the final network are evaluated digitally.</p>
+      </article>
+    </section>
+
+    </section>
+
+    <section class="tab-panel" id="section-xor" role="tabpanel" aria-labelledby="tab-xor" tabindex="0" hidden>
+    <section class="xor-grid" aria-label="XOR and XNOR circuits using universal gates">
+      <article class="panel xor-card" data-xor="nand">
+        <div class="panel-heading">
+          <div><h2>XOR using NAND gates</h2><p>Four connected NAND gates implement exclusive OR.</p></div>
+          <span class="section-index">06 / NAND XOR</span>
+        </div>
+        <div class="xor-switches" id="xor-nand-switches"></div>
+        <div class="xor-svg-frame"><svg class="xor-svg" id="xor-nand-svg" viewBox="0 0 1020 330" role="img" aria-label="Four-NAND XOR network" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:auto"></svg></div>
+        <div class="xor-output"><span class="xor-led" id="xor-nand-led" aria-hidden="true"></span><span>Y =</span><strong id="xor-nand-output">0</strong><button class="reset-button xor-reset" id="xor-nand-reset" type="button">Reset XOR inputs</button></div>
+        <div class="xor-truth">
+          <table class="truth-table" aria-label="NAND XOR truth table"><thead><tr><th scope="col">A</th><th scope="col">B</th><th scope="col">Y</th></tr></thead><tbody id="xor-nand-rows"></tbody></table>
+        </div>
+      </article>
+
+      <article class="panel xor-card" data-xor="nor">
+        <div class="panel-heading">
+          <div><h2>XOR using NOR gates</h2><p>Five connected NOR gates implement exclusive OR.</p></div>
+          <span class="section-index">07 / NOR XOR</span>
+        </div>
+        <div class="xor-switches" id="xor-nor-switches"></div>
+        <div class="xor-svg-frame"><svg class="xor-svg" id="xor-nor-svg" viewBox="0 0 1240 330" role="img" aria-label="Five-NOR XOR network" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:auto"></svg></div>
+        <div class="xor-output"><span class="xor-led" id="xor-nor-led" aria-hidden="true"></span><span>Y =</span><strong id="xor-nor-output">0</strong><button class="reset-button xor-reset" id="xor-nor-reset" type="button">Reset XOR inputs</button></div>
+        <div class="xor-truth">
+          <table class="truth-table" aria-label="NOR XOR truth table"><thead><tr><th scope="col">A</th><th scope="col">B</th><th scope="col">Y</th></tr></thead><tbody id="xor-nor-rows"></tbody></table>
+        </div>
+      </article>
+
+      <article class="panel xor-card" data-xor="nand-xnor">
+        <div class="panel-heading">
+          <div><h2>XNOR using NAND gates</h2><p>Five NAND gates invert the four-gate XOR result.</p></div>
+          <span class="section-index">08 / NAND XNOR</span>
+        </div>
+        <div class="xor-switches" id="xor-nand-xnor-switches"></div>
+        <div class="xor-svg-frame"><svg class="xor-svg" id="xor-nand-xnor-svg" viewBox="0 0 1260 330" role="img" aria-label="Five-NAND XNOR network" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:auto"></svg></div>
+        <div class="xor-output"><span class="xor-led" id="xor-nand-xnor-led" aria-hidden="true"></span><span>Y =</span><strong id="xor-nand-xnor-output">0</strong><button class="reset-button xor-reset" id="xor-nand-xnor-reset" type="button">Reset XNOR inputs</button></div>
+        <div class="xor-truth">
+          <table class="truth-table" aria-label="NAND XNOR truth table"><thead><tr><th scope="col">A</th><th scope="col">B</th><th scope="col">Y</th></tr></thead><tbody id="xor-nand-xnor-rows"></tbody></table>
+        </div>
+      </article>
+
+      <article class="panel xor-card" data-xor="nor-xnor">
+        <div class="panel-heading">
+          <div><h2>XNOR using NOR gates</h2><p>Six NOR gates invert the five-gate XOR result.</p></div>
+          <span class="section-index">09 / NOR XNOR</span>
+        </div>
+        <div class="xor-switches" id="xor-nor-xnor-switches"></div>
+        <div class="xor-svg-frame"><svg class="xor-svg" id="xor-nor-xnor-svg" viewBox="0 0 1450 330" role="img" aria-label="Six-NOR XNOR network" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:auto"></svg></div>
+        <div class="xor-output"><span class="xor-led" id="xor-nor-xnor-led" aria-hidden="true"></span><span>Y =</span><strong id="xor-nor-xnor-output">0</strong><button class="reset-button xor-reset" id="xor-nor-xnor-reset" type="button">Reset XNOR inputs</button></div>
+        <div class="xor-truth">
+          <table class="truth-table" aria-label="NOR XNOR truth table"><thead><tr><th scope="col">A</th><th scope="col">B</th><th scope="col">Y</th></tr></thead><tbody id="xor-nor-xnor-rows"></tbody></table>
+        </div>
+      </article>
+    </section>
+    </section>
+
+    <section class="tab-panel gate-section" id="section-gates" role="tabpanel" aria-labelledby="tab-gates" tabindex="0" hidden>
+      <p class="section-intro">Explore NAND and NOR as universal gates. Toggle each circuitâ€™s inputs to follow the live signal flow and see how each gate combination implements NAND, AND, OR, or NOT.</p>
+      <section class="circuits-grid" aria-label="Universal gate circuits">
+        <article class="gate-card" data-circuit="nand-basic">
+          <div class="card-heading"><div><h2>NAND Gate</h2><p>One NAND gate with two independent inputs.</p></div><span class="gate-chip">1 GATE</span></div>
+          <div class="input-controls"></div>
+          <div class="diagram-frame"><svg class="logic-svg" viewBox="0 0 740 220" role="img"></svg></div>
+          <div class="output-readout"><span class="output-led" aria-hidden="true"></span><span>Output</span><strong>HIGH</strong><span class="formula">Y = Â¬(A · B)</span></div>
+          <table class="truth-table gate-truth" aria-label="NAND truth table"><thead></thead><tbody></tbody></table>
+          <button class="reset-button gate-reset" type="button">Reset inputs</button>
+        </article>
+        <article class="gate-card" data-circuit="nand-and">
+          <div class="card-heading"><div><h2>AND Gate using NAND Gate</h2><p>A NAND followed by a NAND inverter.</p></div><span class="gate-chip">2 GATES</span></div>
+          <div class="input-controls"></div>
+          <div class="diagram-frame"><svg class="logic-svg" viewBox="0 0 740 220" role="img"></svg></div>
+          <div class="output-readout"><span class="output-led" aria-hidden="true"></span><span>Output</span><strong>LOW</strong><span class="formula">Y = A · B</span></div>
+          <table class="truth-table gate-truth" aria-label="AND using NAND truth table"><thead></thead><tbody></tbody></table>
+          <button class="reset-button gate-reset" type="button">Reset inputs</button>
+        </article>
+        <article class="gate-card" data-circuit="nand-or">
+          <div class="card-heading"><div><h2>OR Gate using NAND Gate</h2><p>Invert each input, then NAND the results.</p></div><span class="gate-chip">3 GATES</span></div>
+          <div class="input-controls"></div>
+          <div class="diagram-frame"><svg class="logic-svg" viewBox="0 0 740 220" role="img"></svg></div>
+          <div class="output-readout"><span class="output-led" aria-hidden="true"></span><span>Output</span><strong>LOW</strong><span class="formula">Y = A + B</span></div>
+          <table class="truth-table gate-truth" aria-label="OR using NAND truth table"><thead></thead><tbody></tbody></table>
+          <button class="reset-button gate-reset" type="button">Reset inputs</button>
+        </article>
+        <article class="gate-card" data-circuit="nand-not">
+          <div class="card-heading"><div><h2>NOT Gate using NAND Gate</h2><p>Tie both NAND inputs to A to invert it.</p></div><span class="gate-chip">1 GATE</span></div>
+          <div class="input-controls"></div>
+          <div class="diagram-frame"><svg class="logic-svg" viewBox="0 0 740 220" role="img"></svg></div>
+          <div class="output-readout"><span class="output-led" aria-hidden="true"></span><span>Output</span><strong>HIGH</strong><span class="formula">Y = Â¬A</span></div>
+          <table class="truth-table gate-truth" aria-label="NOT using NAND truth table"><thead></thead><tbody></tbody></table>
+          <button class="reset-button gate-reset" type="button">Reset inputs</button>
+        </article>
+        <article class="gate-card" data-circuit="nor-basic">
+          <div class="card-heading"><div><h2>NOR Gate</h2><p>One NOR gate with two independent inputs.</p></div><span class="gate-chip">1 GATE</span></div>
+          <div class="input-controls"></div>
+          <div class="diagram-frame"><svg class="logic-svg" viewBox="0 0 740 220" role="img"></svg></div>
+          <div class="output-readout"><span class="output-led" aria-hidden="true"></span><span>Output</span><strong>HIGH</strong><span class="formula">Y = Â¬(A + B)</span></div>
+          <table class="truth-table gate-truth" aria-label="NOR truth table"><thead></thead><tbody></tbody></table>
+          <button class="reset-button gate-reset" type="button">Reset inputs</button>
+        </article>
+        <article class="gate-card" data-circuit="nor-and">
+          <div class="card-heading"><div><h2>AND Gate using NOR Gate</h2><p>Invert each input, then NOR the results.</p></div><span class="gate-chip">3 GATES</span></div>
+          <div class="input-controls"></div>
+          <div class="diagram-frame"><svg class="logic-svg" viewBox="0 0 740 220" role="img"></svg></div>
+          <div class="output-readout"><span class="output-led" aria-hidden="true"></span><span>Output</span><strong>LOW</strong><span class="formula">Y = A · B</span></div>
+          <table class="truth-table gate-truth" aria-label="AND using NOR truth table"><thead></thead><tbody></tbody></table>
+          <button class="reset-button gate-reset" type="button">Reset inputs</button>
+        </article>
+        <article class="gate-card" data-circuit="nor-or">
+          <div class="card-heading"><div><h2>OR Gate using NOR Gate</h2><p>A NOR followed by a NOR inverter.</p></div><span class="gate-chip">2 GATES</span></div>
+          <div class="input-controls"></div>
+          <div class="diagram-frame"><svg class="logic-svg" viewBox="0 0 740 220" role="img"></svg></div>
+          <div class="output-readout"><span class="output-led" aria-hidden="true"></span><span>Output</span><strong>LOW</strong><span class="formula">Y = A + B</span></div>
+          <table class="truth-table gate-truth" aria-label="OR using NOR truth table"><thead></thead><tbody></tbody></table>
+          <button class="reset-button gate-reset" type="button">Reset inputs</button>
+        </article>
+        <article class="gate-card" data-circuit="nor-not">
+          <div class="card-heading"><div><h2>NOT Gate using NOR Gate</h2><p>Tie both NOR inputs to A to invert it.</p></div><span class="gate-chip">1 GATE</span></div>
+          <div class="input-controls"></div>
+          <div class="diagram-frame"><svg class="logic-svg" viewBox="0 0 740 220" role="img"></svg></div>
+          <div class="output-readout"><span class="output-led" aria-hidden="true"></span><span>Output</span><strong>HIGH</strong><span class="formula">Y = Â¬A</span></div>
+          <table class="truth-table gate-truth" aria-label="NOT using NOR truth table"><thead></thead><tbody></tbody></table>
+          <button class="reset-button gate-reset" type="button">Reset inputs</button>
+        </article>
+      </section>
+      <footer class="page-footer">SPICEGRID - Universal-gate diagrams use ideal digital logic and do not model analog voltage or delay.</footer>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const variables = ["A", "B", "C", "D"];
+    const bitMasks = [8, 4, 2, 1];
+    const gray = [0, 1, 3, 2];
+    const groupColors = ["#54e6d0", "#ffc96b", "#70aaff", "#c18cff", "#ff8fc9", "#4ee0b6", "#ff9a68", "#c4f06b", "#62b8ff", "#ef91ff"];
+    const outputs = Array(16).fill(0);
+    const liveInputs = [0, 0, 0, 0];
+    const xorSections = ["nand", "nor", "nand-xnor", "nor-xnor"];
+    const xorInputs = Object.fromEntries(xorSections.map((section) => [section, [0, 0]]));
+    let gateMode = "NAND";
+    let currentNetwork = null;
+
+    function bitsFor(minterm) {
+      return variables.map((_, index) => (minterm >> (3 - index)) & 1);
+    }
+
+    function countBits(value) {
+      let count = 0;
+      while (value) {
+        count += value & 1;
+        value >>= 1;
+      }
+      return count;
+    }
+
+    // Enumerating fixed-variable cubes includes wrap-around map groups.
+    function findGroups(targetValue) {
+      const target = new Set(outputs.flatMap((value, minterm) => value === targetValue ? [minterm] : []));
+      if (!target.size) return [];
+      const candidates = new Map();
+      for (let mask = 0; mask < 16; mask += 1) {
+        for (let value = 0; value < 16; value += 1) {
+          if ((value & ~mask) !== 0) continue;
+          const members = [];
+          for (let minterm = 0; minterm < 16; minterm += 1) {
+            if ((minterm & mask) === value) members.push(minterm);
+          }
+          if (members.length && members.every((minterm) => outputs[minterm] === targetValue)) {
+            candidates.set(members.join(","), { members, mask, value, literals: countBits(mask) });
+          }
+        }
+      }
+      const allCubes = Array.from(candidates.values());
+      const groups = allCubes.filter((cube) => !allCubes.some((other) =>
+        other.members.length > cube.members.length &&
+        other.members.every((minterm) => cube.members.includes(minterm)) &&
+        (cube.mask & other.mask) === other.mask
+      ));
+      const covering = Array.from({ length: 16 }, (_, minterm) => groups.filter((group) => group.members.includes(minterm)));
+      let best = null;
+
+      // Exact cover minimizes implicant count first, then literal count.
+      function search(covered, chosen) {
+        if (covered.size === target.size) {
+          const literalCount = chosen.reduce((sum, group) => sum + group.literals, 0);
+          if (!best || chosen.length < best.count || (chosen.length === best.count && literalCount < best.literals)) {
+            best = { groups: chosen.slice(), count: chosen.length, literals: literalCount };
+          }
+          return;
+        }
+        if (best && chosen.length >= best.count) return;
+        let options = null;
+        for (const minterm of target) {
+          if (covered.has(minterm)) continue;
+          const available = covering[minterm].filter((group) => group.members.some((member) => !covered.has(member)));
+          if (options === null || available.length < options.length) options = available;
+        }
+        if (!options) return;
+        for (const group of options) {
+          const next = new Set(covered);
+          group.members.forEach((member) => next.add(member));
+          search(next, [...chosen, group]);
+        }
+      }
+      search(new Set(), []);
+      return best ? best.groups : [];
+    }
+
+    function literalsForCube(group, mode) {
+      const literals = [];
+      bitMasks.forEach((bit, index) => {
+        if (!(group.mask & bit)) return;
+        const valueIsOne = Boolean(group.value & bit);
+        const negated = mode === "SOP" ? !valueIsOne : valueIsOne;
+        literals.push({ name: variables[index], negated });
+      });
+      return literals;
+    }
+
+    function sopTerm(group) {
+      if (group.mask === 0) return "1";
+      return literalsForCube(group, "SOP").map((literal) => `${literal.name}${literal.negated ? "'" : ""}`).join("");
+    }
+
+    function posClause(group) {
+      if (group.mask === 0) return "0";
+      return `(${literalsForCube(group, "POS").map((literal) => `${literal.name}${literal.negated ? "'" : ""}`).join(" + ")})`;
+    }
+
+    function renderTruthTable() {
+      const tbody = document.getElementById("truth-rows");
+      tbody.replaceChildren();
+      outputs.forEach((value, minterm) => {
+        const bits = bitsFor(minterm);
+        const row = document.createElement("tr");
+        row.id = `truth-row-${minterm}`;
+        row.className = liveInputs.join("") === bits.join("") ? "live-row" : "";
+        row.innerHTML = `<td>${bits.join("")}</td>${bits.map((bit) => `<td>${bit}</td>`).join("")}<td>${minterm}</td>`;
+        const outputCell = document.createElement("td");
+        outputCell.className = "output-cell";
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "value-toggle";
+        button.textContent = String(value);
+        button.setAttribute("aria-pressed", value ? "true" : "false");
+        button.setAttribute("aria-label", `Minterm ${minterm}, output F is ${value}. Activate to set it to ${value ? 0 : 1}.`);
+        button.addEventListener("click", () => {
+          outputs[minterm] = outputs[minterm] ? 0 : 1;
+          renderFunction();
+        });
+        outputCell.append(button);
+        row.append(outputCell);
+        tbody.append(row);
+      });
+    }
+
+    function renderKMap(groups) {
+      const grid = document.getElementById("kmap-grid");
+      grid.replaceChildren();
+      const memberships = Array.from({ length: 16 }, () => []);
+      groups.forEach((group, index) => group.members.forEach((minterm) => memberships[minterm].push(index)));
+      for (const ab of gray) {
+        for (const cd of gray) {
+          const minterm = (ab << 2) | cd;
+          const cell = document.createElement("div");
+          cell.className = `map-cell${outputs[minterm] ? " is-one" : ""}`;
+          cell.setAttribute("role", "img");
+          cell.setAttribute("aria-label", `AB ${bitsFor(minterm).slice(0, 2).join("")}, CD ${bitsFor(minterm).slice(2).join("")}, minterm ${minterm}, F ${outputs[minterm]}`);
+          const value = document.createElement("span");
+          value.textContent = String(outputs[minterm]);
+          const id = document.createElement("span");
+          id.className = "minterm-id";
+          id.textContent = `m${minterm}`;
+          const markers = document.createElement("span");
+          markers.className = "markers";
+          memberships[minterm].forEach((groupIndex) => {
+            const marker = document.createElement("span");
+            marker.className = "map-marker";
+            marker.style.backgroundColor = groupColors[groupIndex % groupColors.length];
+            marker.style.color = groupColors[groupIndex % groupColors.length];
+            marker.setAttribute("aria-hidden", "true");
+            marker.title = sopTerm(groups[groupIndex]);
+            markers.append(marker);
+          });
+          if (memberships[minterm].length) {
+            const groupColor = groupColors[memberships[minterm][0] % groupColors.length];
+            cell.style.outline = `2px solid ${groupColor}`;
+            cell.style.outlineOffset = "-2px";
+          }
+          cell.append(value, id, markers);
+          grid.append(cell);
+        }
+      }
+
+      const legend = document.getElementById("group-legend");
+      legend.replaceChildren();
+      groups.forEach((group, index) => {
+        const item = document.createElement("span");
+        item.className = "legend-item";
+        const dot = document.createElement("span");
+        dot.className = "legend-dot";
+        dot.style.backgroundColor = groupColors[index % groupColors.length];
+        const label = document.createElement("span");
+        label.textContent = `${sopTerm(group)} - ${group.members.map((member) => `m${member}`).join(", ")}`;
+        item.append(dot, label);
+        legend.append(item);
+      });
+      if (!groups.length) {
+        const note = document.createElement("span");
+        note.textContent = "No 1s to group.";
+        legend.append(note);
+      }
+    }
+
+    function buildUniversalNetwork(mode, oneGroups, zeroGroups) {
+      const kind = mode;
+      const gates = [];
+      const depth = new Map([...variables.map((name) => [name, 0]), ["CONST0", 0], ["CONST1", 0]]);
+      const inverse = new Map();
+      let nextId = 1;
+      function addGate(inputs, label) {
+        const id = `G${nextId++}`;
+        const gateDepth = Math.max(...inputs.map((signal) => depth.get(signal) ?? 0)) + 1;
+        gates.push({ id, type: kind, inputs, label, depth: gateDepth });
+        depth.set(id, gateDepth);
+        return id;
+      }
+      function signalForLiteral(literal) {
+        if (!literal.negated) return literal.name;
+        if (!inverse.has(literal.name)) {
+          inverse.set(literal.name, addGate([literal.name, literal.name], `${literal.name}'`));
+        }
+        return inverse.get(literal.name);
+      }
+
+      if (mode === "NAND") {
+        if (outputs.every((value) => value === 0)) {
+          const result = addGate(["CONST1", "CONST1"], "F");
+          return { mode, gates, output: result };
+        }
+        if (outputs.every((value) => value === 1)) {
+          const result = addGate(["CONST0", "CONST0"], "F");
+          return { mode, gates, output: result };
+        }
+        const terms = oneGroups.map((group, index) => {
+          const signals = literalsForCube(group, "SOP").map(signalForLiteral);
+          if (signals.length === 1) return signals[0];
+
+          let term = addGate([signals[0], signals[1]], `A${index + 1}`);
+          term = addGate([term, term], `T${index + 1}`);
+          for (let literalIndex = 2; literalIndex < signals.length; literalIndex += 1) {
+            const nand = addGate([term, signals[literalIndex]], `A${index + 1}`);
+            term = addGate([nand, nand], `T${index + 1}`);
+          }
+          return term;
+        });
+
+        if (terms.length === 1) {
+          const term = terms[0];
+          const buffered = addGate([term, term], "F'");
+          return { mode, gates, output: addGate([buffered, buffered], "F") };
+        }
+
+        let result = terms[0];
+        for (let index = 1; index < terms.length; index += 1) {
+          const notResult = addGate([result, result], "OR'");
+          const notTerm = addGate([terms[index], terms[index]], "OR'");
+          result = addGate([notResult, notTerm], "F");
+        }
+        return { mode, gates, output: result };
+      }
+
+      if (outputs.every((value) => value === 1)) {
+        return { mode, gates, output: addGate(["CONST0", "CONST0"], "F") };
+      }
+      if (outputs.every((value) => value === 0)) {
+        return { mode, gates, output: addGate(["CONST1", "CONST1"], "F") };
+      }
+      const clauseComplements = zeroGroups.map((group, index) => {
+        const signals = literalsForCube(group, "POS").map(signalForLiteral);
+        const inputs = signals.length === 1 ? [signals[0], signals[0]] : signals;
+        return addGate(inputs, `C${index + 1}'`);
+      });
+      const finalInputs = clauseComplements.length === 1
+        ? [clauseComplements[0], clauseComplements[0]]
+        : clauseComplements;
+      return { mode, gates, output: addGate(finalInputs, "F") };
+    }
+
+    function evaluateNetwork(network, inputBits) {
+      const signals = { A: inputBits[0], B: inputBits[1], C: inputBits[2], D: inputBits[3], CONST0: 0, CONST1: 1 };
+      for (const gate of network.gates) {
+        const inputs = gate.inputs.map((signal) => signals[signal]);
+        signals[gate.id] = gate.type === "NAND"
+          ? Number(!inputs.every(Boolean))
+          : Number(!inputs.some(Boolean));
+      }
+      return signals[network.output];
+    }
+
+    function renderNetwork(network, inputBits) {
+      const svg = document.getElementById("universal-circuit");
+      const depthGroups = new Map();
+      network.gates.forEach((gate) => {
+        if (!depthGroups.has(gate.depth)) depthGroups.set(gate.depth, []);
+        depthGroups.get(gate.depth).push(gate);
+      });
+      const maxFanIn = Math.max(2, ...network.gates.map((gate) => gate.inputs.length));
+      const gateHeight = Math.max(54, (maxFanIn - 1) * 17 + 34);
+      const slot = gateHeight + 25;
+      const maxLayerCount = Math.max(1, ...Array.from(depthGroups.values(), (layer) => layer.length));
+      const height = Math.max(350, maxLayerCount * slot + 90);
+      const maxDepth = Math.max(...network.gates.map((gate) => gate.depth));
+      const gateWidth = 106;
+      const signalPositions = new Map();
+      const inputY = variables.map((_, index) => height / 2 + (index - 1.5) * 62);
+      variables.forEach((name, index) => signalPositions.set(name, { x: 100, y: inputY[index] }));
+      signalPositions.set("CONST0", { x: 100, y: 30 });
+      signalPositions.set("CONST1", { x: 100, y: 53 });
+
+      const gatePositions = new Map();
+      for (const [layerDepth, layer] of depthGroups) {
+        const gap = height / (layer.length + 1);
+        layer.forEach((gate, index) => {
+          const x = 170 + (layerDepth - 1) * 175;
+          const y = gap * (index + 1);
+          const h = Math.max(50, (gate.inputs.length - 1) * 17 + 34);
+          gatePositions.set(gate.id, { x, y, h });
+          const outputPinX = gate.type === "NAND" ? x + 66 : x + 82;
+          signalPositions.set(gate.id, { x: outputPinX, y });
+        });
+      }
+
+      const finalPosition = signalPositions.get(network.output);
+      const resistorStart = finalPosition.x + 32;
+      const ledCenter = resistorStart + 105;
+      const terminalX = ledCenter + 53;
+      const width = terminalX + 95;
+      const outputValue = evaluateNetwork(network, inputBits);
+      let markup = `<text class="small" x="18" y="27">CONSTANTS</text>`;
+      markup += `<text x="20" y="34">0 / LOW</text><path class="wire" d="M56 30 H100"/>`;
+      markup += `<text x="20" y="57">1 / HIGH</text><path class="wire" d="M61 53 H100"/>`;
+      variables.forEach((name, index) => {
+        const y = inputY[index];
+        markup += `<text class="gate-label" x="20" y="${y + 4}">${name}=${inputBits[index]}</text>`;
+        markup += `<path class="wire" d="M61 ${y} H100"/><circle class="input-port" cx="100" cy="${y}" r="4"/>`;
+      });
+
+      for (const gate of network.gates) {
+        const position = gatePositions.get(gate.id);
+        const pinGap = 17;
+        const firstPin = position.y - ((gate.inputs.length - 1) * pinGap) / 2;
+        gate.inputs.forEach((signal, index) => {
+          const source = signalPositions.get(signal);
+          const pinY = firstPin + index * pinGap;
+          const bendX = source.x + Math.max(12, (position.x - source.x) * .52);
+          markup += `<path class="wire" d="M${source.x} ${source.y} H${bendX} V${pinY} H${position.x}"/>`;
+        });
+      }
+
+      const signalValues = { A: inputBits[0], B: inputBits[1], C: inputBits[2], D: inputBits[3], CONST0: 0, CONST1: 1 };
+      network.gates.forEach((gate) => {
+        const values = gate.inputs.map((signal) => signalValues[signal]);
+        signalValues[gate.id] = gate.type === "NAND"
+          ? Number(!values.every(Boolean))
+          : Number(!values.some(Boolean));
+        const position = gatePositions.get(gate.id);
+        const firstPin = position.y - ((gate.inputs.length - 1) * 17) / 2;
+        const x = position.x;
+        const y = position.y;
+        const h = position.h;
+        const gateBody = gate.type === "NAND"
+          ? `M${x} ${y - h / 2} H${x + 48} A${h / 2} ${h / 2} 0 0 1 ${x + 48} ${y + h / 2} H${x} Z`
+          : `M${x} ${y - h / 2} Q${x + 28} ${y} ${x} ${y + h / 2} C${x + 42} ${y + h / 2} ${x + 56} ${y + h * .34} ${x + 64} ${y} C${x + 56} ${y - h * .34} ${x + 42} ${y - h / 2} ${x} ${y - h / 2} Z`;
+        const bubbleX = gate.type === "NAND" ? x + 54 : x + 70;
+        const outputPinX = gate.type === "NAND" ? x + 66 : x + 82;
+        markup += `<path class="gate-body" d="${gateBody}"/>`;
+        gate.inputs.forEach((_, index) => {
+          const pinY = firstPin + index * 17;
+          markup += `<circle class="gate-pin" cx="${x}" cy="${pinY}" r="3"/>`;
+          markup += `<path class="wire" d="M${x - 8} ${pinY} H${x}"/>`;
+        });
+        markup += `<circle class="bubble" cx="${bubbleX}" cy="${y}" r="5"/>`;
+        markup += `<circle class="gate-pin" cx="${outputPinX}" cy="${y}" r="3"/>`;
+        markup += `<path class="wire${signalValues[gate.id] ? " high" : ""}" d="M${bubbleX + 5} ${y} H${outputPinX}"/>`;
+        markup += `<text class="gate-label" x="${x + (gate.type === "NAND" ? 24 : 29)}" y="${y - 2}" text-anchor="middle">${gate.type}</text>`;
+        markup += `<text class="small" x="${x + (gate.type === "NAND" ? 24 : 29)}" y="${y + 14}" text-anchor="middle">${gate.id} - ${gate.label}=${signalValues[gate.id]}</text>`;
+      });
+
+      markup += `
+        <path class="wire${outputValue ? " high" : ""}" d="M${finalPosition.x} ${finalPosition.y} H${resistorStart}"/>
+        <path class="resistor" d="M${resistorStart} ${finalPosition.y} L${resistorStart + 7} ${finalPosition.y - 6} L${resistorStart + 15} ${finalPosition.y + 6} L${resistorStart + 23} ${finalPosition.y - 6} L${resistorStart + 31} ${finalPosition.y + 6} L${resistorStart + 39} ${finalPosition.y - 6} L${resistorStart + 47} ${finalPosition.y + 6} L${resistorStart + 55} ${finalPosition.y}"/>
+        <text class="small" x="${resistorStart + 4}" y="${finalPosition.y - 13}">R - 330 &Omega;</text>
+        <path class="wire${outputValue ? " high" : ""}" d="M${resistorStart + 55} ${finalPosition.y} H${ledCenter - 14}"/>
+        <circle class="led${outputValue ? " on" : ""}" cx="${ledCenter}" cy="${finalPosition.y}" r="13"/>
+        <path class="wire${outputValue ? " high" : ""}" d="M${ledCenter + 13} ${finalPosition.y} H${terminalX}"/>
+        <circle class="terminal" cx="${terminalX}" cy="${finalPosition.y}" r="4"/>
+        <text class="gate-label" x="${terminalX + 10}" y="${finalPosition.y + 4}">F=${outputValue}</text>`;
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      svg.innerHTML = markup;
+      svg.setAttribute("aria-label", `${network.mode}-only network with ${network.gates.length} ${network.mode} gates; output ${outputValue}`);
+    }
+
+    function renderExpressions(oneGroups, zeroGroups) {
+      const minterms = outputs.flatMap((value, minterm) => value ? [minterm] : []);
+      document.getElementById("minterm-expression").textContent = minterms.length
+        ? `F(A, B, C, D) = Î£m(${minterms.join(", ")})`
+        : "F(A, B, C, D) = Î£m(âˆ…)";
+      document.getElementById("sop-expression").textContent = `F = ${oneGroups.length ? oneGroups.map(sopTerm).join(" + ") : "0"}`;
+      document.getElementById("pos-expression").textContent = `F = ${zeroGroups.length ? zeroGroups.map(posClause).join(" - ") : "1"}`;
+    }
+
+    function renderLiveInputs() {
+      variables.forEach((name, index) => {
+        const button = document.getElementById(`live-${name.toLowerCase()}`);
+        button.setAttribute("aria-checked", liveInputs[index] ? "true" : "false");
+        document.getElementById(`live-state-${name.toLowerCase()}`).textContent = String(liveInputs[index]);
+      });
+      renderTruthTable();
+      if (!currentNetwork) return;
+      const result = evaluateNetwork(currentNetwork, liveInputs);
+      document.getElementById("main-output").textContent = String(result);
+      document.getElementById("main-output").classList.toggle("on", Boolean(result));
+      document.getElementById("main-led").classList.toggle("on", Boolean(result));
+    }
+
+    function renderFunction() {
+      const oneGroups = findGroups(1);
+      const zeroGroups = findGroups(0);
+      renderExpressions(oneGroups, zeroGroups);
+      renderKMap(oneGroups);
+      currentNetwork = buildUniversalNetwork(gateMode, oneGroups, zeroGroups);
+
+      // Check the generated gate network against every defined function row.
+      for (let minterm = 0; minterm < 16; minterm += 1) {
+        const networkValue = evaluateNetwork(currentNetwork, bitsFor(minterm));
+        if (networkValue !== outputs[minterm]) {
+          throw new Error(`${gateMode} network mismatch at minterm ${minterm}`);
+        }
+      }
+      renderNetwork(currentNetwork, liveInputs);
+      renderLiveInputs();
+    }
+
+    function makeXorSwitches(section) {
+      const container = document.getElementById(`xor-${section}-switches`);
+      const type = section.startsWith("nand") ? "NAND" : "NOR";
+      const functionName = section.endsWith("xnor") ? "XNOR" : "XOR";
+      ["A", "B"].forEach((name, index) => {
+        const label = document.createElement("label");
+        label.className = "live-input";
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "live-switch";
+        button.id = `xor-${section}-${name.toLowerCase()}`;
+        button.setAttribute("role", "switch");
+        button.setAttribute("aria-checked", "false");
+        button.setAttribute("aria-label", `${type} ${functionName} input ${name}`);
+        button.innerHTML = '<span class="switch-knob" aria-hidden="true"></span>';
+        button.addEventListener("click", () => {
+          xorInputs[section][index] = xorInputs[section][index] ? 0 : 1;
+          renderXor(section);
+        });
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "live-input-name";
+        nameSpan.textContent = name;
+        const state = document.createElement("span");
+        state.className = "switch-state";
+        state.id = `xor-${section}-${name.toLowerCase()}-state`;
+        label.append(button, nameSpan, state);
+        container.append(label);
+      });
+    }
+
+    function xorGateMarkup(type, id, signal, value, x, y) {
+      const width = 96;
+      const height = 60;
+      const bodyHeight = 48;
+      const bodyWidth = 64;
+      const inputYs = [-12, 12];
+      const body = type === "NAND"
+        ? `M${x} ${y - bodyHeight / 2} H${x + 36} A${bodyHeight / 2} ${bodyHeight / 2} 0 0 1 ${x + 36} ${y + bodyHeight / 2} H${x} Z`
+        : `M${x} ${y - bodyHeight / 2} Q${x + 28} ${y} ${x} ${y + bodyHeight / 2} C${x + 40} ${y + bodyHeight / 2} ${x + 58} ${y + 16} ${x + 68} ${y} C${x + 58} ${y - 16} ${x + 40} ${y - bodyHeight / 2} ${x} ${y - bodyHeight / 2} Z`;
+      const bubbleX = x + (type === "NAND" ? 70 : 74);
+      const outputX = bubbleX + 12;
+      return `
+        <path class="gate-body" d="${body}"/>
+        ${inputYs.map((offset) => `<circle class="gate-pin" cx="${x}" cy="${y + offset}" r="3"/><path class="wire" d="M${x - 9} ${y + offset} H${x}"/>`).join("")}
+        <circle class="bubble" cx="${bubbleX}" cy="${y}" r="5"/>
+        <circle class="gate-pin" cx="${outputX}" cy="${y}" r="3"/>
+        <path class="wire${value ? " high" : ""}" d="M${bubbleX + 5} ${y} H${outputX}"/>
+        <text class="gate-label" x="${x + width / 2}" y="${y - 2}" text-anchor="middle">${type}</text>
+        <text class="small" x="${x + width / 2}" y="${y + 15}" text-anchor="middle">${id} - ${signal}=${value}</text>`;
+    }
+
+    function xorWire(source, x, y, bendX) {
+      return `<path class="wire" d="M${source.x} ${source.y} H${bendX} V${y} H${x}"/>`;
+    }
+
+    function drawXorNetwork(section, values, gateValues, wires, positions, output, width) {
+      const svg = document.getElementById(`xor-${section}-svg`);
+      const type = section.startsWith("nand") ? "NAND" : "NOR";
+      const functionName = section.endsWith("xnor") ? "XNOR" : "XOR";
+      let markup = `
+        <text class="gate-label" x="18" y="76">A=${values[0]}</text>
+        <circle class="input-port" cx="65" cy="72" r="4"/>
+        <path class="wire" d="M34 72 H65"/>
+        <text class="gate-label" x="18" y="251">B=${values[1]}</text>
+        <circle class="input-port" cx="65" cy="247" r="4"/>
+        <path class="wire" d="M34 247 H65"/>`;
+      const sources = {
+        A: { x: 65, y: 72 },
+        B: { x: 65, y: 247 }
+      };
+      positions.order.forEach((gateId) => {
+        const position = positions[gateId];
+        sources[gateId] = { x: position.x + (type === "NAND" ? 82 : 86), y: position.y };
+      });
+      wires.forEach((connection) => {
+        const target = positions[connection.gate];
+        const pinY = target.y + (connection.pin === 0 ? -12 : 12);
+        markup += xorWire(sources[connection.signal], target.x, pinY, connection.bend);
+      });
+
+      positions.order.forEach((gateId) => {
+        const position = positions[gateId];
+        const signal = gateId;
+        markup += xorGateMarkup(type, gateId, signal, gateValues[gateId], position.x, position.y);
+      });
+
+      const finalSource = sources.Y;
+      const resistorX = finalSource.x + 30;
+      const ledX = resistorX + 100;
+      const terminalX = ledX + 54;
+      markup += `
+        <path class="wire${output ? " high" : ""}" d="M${finalSource.x} ${finalSource.y} H${resistorX}"/>
+        <path class="resistor" d="M${resistorX} ${finalSource.y} L${resistorX + 7} ${finalSource.y - 6} L${resistorX + 15} ${finalSource.y + 6} L${resistorX + 23} ${finalSource.y - 6} L${resistorX + 31} ${finalSource.y + 6} L${resistorX + 39} ${finalSource.y - 6} L${resistorX + 47} ${finalSource.y + 6} L${resistorX + 55} ${finalSource.y}"/>
+        <text class="small" x="${resistorX + 4}" y="${finalSource.y - 14}">R - 330 &Omega;</text>
+        <path class="wire${output ? " high" : ""}" d="M${resistorX + 55} ${finalSource.y} H${ledX - 14}"/>
+        <circle class="led${output ? " on" : ""}" cx="${ledX}" cy="${finalSource.y}" r="13"/>
+        <path class="wire${output ? " high" : ""}" d="M${ledX + 13} ${finalSource.y} H${terminalX}"/>
+        <circle class="terminal" cx="${terminalX}" cy="${finalSource.y}" r="4"/>
+        <text class="gate-label" x="${terminalX + 10}" y="${finalSource.y + 4}">OUT Y=${output}</text>`;
+      svg.setAttribute("viewBox", `0 0 ${width} 330`);
+      svg.innerHTML = markup;
+      svg.setAttribute("aria-label", `${type}-only ${functionName} circuit; A ${values[0]}, B ${values[1]}, output Y ${output}`);
+    }
+
+    function renderXorTruth(section, values) {
+      const body = document.getElementById(`xor-${section}-rows`);
+      const isXnor = section.endsWith("xnor");
+      body.replaceChildren();
+      for (let a = 0; a <= 1; a += 1) {
+        for (let b = 0; b <= 1; b += 1) {
+          const row = document.createElement("tr");
+          row.className = values[0] === a && values[1] === b ? "current" : "";
+          row.innerHTML = `<td>${a}</td><td>${b}</td><td>${isXnor ? Number(a === b) : a ^ b}</td>`;
+          body.append(row);
+        }
+      }
+    }
+
+    function renderXor(section) {
+      const [a, b] = xorInputs[section];
+      const isNand = section.startsWith("nand");
+      const isXnor = section.endsWith("xnor");
+      let gateValues;
+      let wires;
+      let positions;
+      if (isNand && !isXnor) {
+        // P=A NAND B; Q=A NAND P; R=B NAND P; Y=Q NAND R.
+        const p = Number(!(a && b));
+        const q = Number(!(a && p));
+        const r = Number(!(b && p));
+        const y = Number(!(q && r));
+        gateValues = { P: p, Q: q, R: r, Y: y };
+        positions = {
+          order: ["P", "Q", "R", "Y"],
+          P: { x: 180, y: 161 }, Q: { x: 390, y: 88 },
+          R: { x: 390, y: 234 }, Y: { x: 600, y: 161 }
+        };
+        wires = [
+          { signal: "A", gate: "P", pin: 0, bend: 120 }, { signal: "B", gate: "P", pin: 1, bend: 140 },
+          { signal: "A", gate: "Q", pin: 0, bend: 310 }, { signal: "P", gate: "Q", pin: 1, bend: 340 },
+          { signal: "B", gate: "R", pin: 0, bend: 310 }, { signal: "P", gate: "R", pin: 1, bend: 350 },
+          { signal: "Q", gate: "Y", pin: 0, bend: 530 }, { signal: "R", gate: "Y", pin: 1, bend: 550 }
+        ];
+        if (y !== (a ^ b)) throw new Error("NAND XOR network is inconsistent");
+      } else if (isNand) {
+        // The fifth NAND inverts the four-gate NAND XOR result.
+        const p = Number(!(a && b));
+        const q = Number(!(a && p));
+        const r = Number(!(b && p));
+        const x = Number(!(q && r));
+        const y = Number(!(x && x));
+        gateValues = { P: p, Q: q, R: r, X: x, Y: y };
+        positions = {
+          order: ["P", "Q", "R", "X", "Y"],
+          P: { x: 180, y: 161 }, Q: { x: 390, y: 88 },
+          R: { x: 390, y: 234 }, X: { x: 600, y: 161 },
+          Y: { x: 800, y: 161 }
+        };
+        wires = [
+          { signal: "A", gate: "P", pin: 0, bend: 120 }, { signal: "B", gate: "P", pin: 1, bend: 140 },
+          { signal: "A", gate: "Q", pin: 0, bend: 310 }, { signal: "P", gate: "Q", pin: 1, bend: 340 },
+          { signal: "B", gate: "R", pin: 0, bend: 310 }, { signal: "P", gate: "R", pin: 1, bend: 350 },
+          { signal: "Q", gate: "X", pin: 0, bend: 530 }, { signal: "R", gate: "X", pin: 1, bend: 550 },
+          { signal: "X", gate: "Y", pin: 0, bend: 730 }, { signal: "X", gate: "Y", pin: 1, bend: 760 }
+        ];
+        if (y !== Number(a === b)) throw new Error("NAND XNOR network is inconsistent");
+      } else if (!isXnor) {
+        // P=A NOR B; Q=A NOR A; R=B NOR B; S=Q NOR R; Y=P NOR S.
+        const p = Number(!(a || b));
+        const q = Number(!(a || a));
+        const r = Number(!(b || b));
+        const s = Number(!(q || r));
+        const y = Number(!(p || s));
+        gateValues = { P: p, Q: q, R: r, S: s, Y: y };
+        positions = {
+          order: ["P", "Q", "R", "S", "Y"],
+          P: { x: 180, y: 161 }, Q: { x: 390, y: 88 },
+          R: { x: 390, y: 234 }, S: { x: 600, y: 161 },
+          Y: { x: 800, y: 161 }
+        };
+        wires = [
+          { signal: "A", gate: "P", pin: 0, bend: 120 }, { signal: "B", gate: "P", pin: 1, bend: 140 },
+          { signal: "A", gate: "Q", pin: 0, bend: 310 }, { signal: "A", gate: "Q", pin: 1, bend: 335 },
+          { signal: "B", gate: "R", pin: 0, bend: 310 }, { signal: "B", gate: "R", pin: 1, bend: 335 },
+          { signal: "Q", gate: "S", pin: 0, bend: 530 }, { signal: "R", gate: "S", pin: 1, bend: 550 },
+          { signal: "P", gate: "Y", pin: 0, bend: 730 }, { signal: "S", gate: "Y", pin: 1, bend: 760 }
+        ];
+        if (y !== (a ^ b)) throw new Error("NOR XOR network is inconsistent");
+      } else {
+        // A final tied-input NOR inverts the five-gate NOR XOR result.
+        const p = Number(!(a || b));
+        const q = Number(!(a || a));
+        const r = Number(!(b || b));
+        const s = Number(!(q || r));
+        const x = Number(!(p || s));
+        const y = Number(!(x || x));
+        gateValues = { P: p, Q: q, R: r, S: s, X: x, Y: y };
+        positions = {
+          order: ["P", "Q", "R", "S", "X", "Y"],
+          P: { x: 180, y: 161 }, Q: { x: 390, y: 88 },
+          R: { x: 390, y: 234 }, S: { x: 600, y: 161 },
+          X: { x: 800, y: 161 }, Y: { x: 1000, y: 161 }
+        };
+        wires = [
+          { signal: "A", gate: "P", pin: 0, bend: 120 }, { signal: "B", gate: "P", pin: 1, bend: 140 },
+          { signal: "A", gate: "Q", pin: 0, bend: 310 }, { signal: "A", gate: "Q", pin: 1, bend: 335 },
+          { signal: "B", gate: "R", pin: 0, bend: 310 }, { signal: "B", gate: "R", pin: 1, bend: 335 },
+          { signal: "Q", gate: "S", pin: 0, bend: 530 }, { signal: "R", gate: "S", pin: 1, bend: 550 },
+          { signal: "P", gate: "X", pin: 0, bend: 730 }, { signal: "S", gate: "X", pin: 1, bend: 760 },
+          { signal: "X", gate: "Y", pin: 0, bend: 930 }, { signal: "X", gate: "Y", pin: 1, bend: 960 }
+        ];
+        if (y !== Number(a === b)) throw new Error("NOR XNOR network is inconsistent");
+      }
+
+      ["a", "b"].forEach((name, index) => {
+        const button = document.getElementById(`xor-${section}-${name}`);
+        button.setAttribute("aria-checked", xorInputs[section][index] ? "true" : "false");
+        document.getElementById(`xor-${section}-${name}-state`).textContent = String(xorInputs[section][index]);
+      });
+      const output = gateValues.Y;
+      const width = isNand
+        ? (isXnor ? 1260 : 1020)
+        : (isXnor ? 1450 : 1240);
+      drawXorNetwork(section, xorInputs[section], gateValues, wires, positions, output, width);
+      document.getElementById(`xor-${section}-output`).textContent = String(output);
+      document.getElementById(`xor-${section}-output`).classList.toggle("on", Boolean(output));
+      document.getElementById(`xor-${section}-led`).classList.toggle("on", Boolean(output));
+      renderXorTruth(section, xorInputs[section]);
+    }
+
+    const sectionTabs = Array.from(document.querySelectorAll(".section-tab"));
+    function activateSectionTab(tab, moveFocus) {
+      sectionTabs.forEach((item) => {
+        const selected = item === tab;
+        item.setAttribute("aria-selected", selected ? "true" : "false");
+        item.tabIndex = selected ? 0 : -1;
+        document.getElementById(item.getAttribute("aria-controls")).hidden = !selected;
+      });
+      if (moveFocus) tab.focus();
+    }
+
+    sectionTabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => activateSectionTab(tab, false));
+      tab.addEventListener("keydown", (event) => {
+        let nextIndex = index;
+        if (event.key === "ArrowRight") nextIndex = (index + 1) % sectionTabs.length;
+        else if (event.key === "ArrowLeft") nextIndex = (index - 1 + sectionTabs.length) % sectionTabs.length;
+        else if (event.key === "Home") nextIndex = 0;
+        else if (event.key === "End") nextIndex = sectionTabs.length - 1;
+        else return;
+        event.preventDefault();
+        activateSectionTab(sectionTabs[nextIndex], true);
+      });
+    });
+
+    document.getElementById("gate-mode").addEventListener("change", (event) => {
+      gateMode = event.target.value;
+      renderFunction();
+    });
+    variables.forEach((name, index) => {
+      const wrapper = document.getElementById("live-controls");
+      const label = document.createElement("label");
+      label.className = "live-input";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "live-switch";
+      button.id = `live-${name.toLowerCase()}`;
+      button.setAttribute("role", "switch");
+      button.setAttribute("aria-checked", "false");
+      button.setAttribute("aria-label", `Live input ${name}`);
+      button.innerHTML = '<span class="switch-knob" aria-hidden="true"></span>';
+      button.addEventListener("click", () => {
+        liveInputs[index] = liveInputs[index] ? 0 : 1;
+        renderLiveInputs();
+        renderNetwork(currentNetwork, liveInputs);
+      });
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "live-input-name";
+      nameSpan.textContent = name;
+      const state = document.createElement("span");
+      state.className = "switch-state";
+      state.id = `live-state-${name.toLowerCase()}`;
+      label.append(button, nameSpan, state);
+      wrapper.append(label);
+    });
+    document.getElementById("reset-function").addEventListener("click", () => {
+      outputs.fill(0);
+      renderFunction();
+    });
+    document.getElementById("reset-live").addEventListener("click", () => {
+      liveInputs.fill(0);
+      renderLiveInputs();
+      renderNetwork(currentNetwork, liveInputs);
+    });
+    xorSections.forEach((section) => {
+      document.getElementById(`xor-${section}-reset`).addEventListener("click", () => {
+        xorInputs[section].fill(0);
+        renderXor(section);
+      });
+      makeXorSwitches(section);
+      renderXor(section);
+    });
+
+    renderFunction();
+  </script>
+  <script>
+    (() => {
+      "use strict";
+
+      const root = document.getElementById("section-gates");
+      const circuits = [
+        { id: "nand-basic", family: "nand", title: "NAND Gate", inputs: ["A", "B"] },
+        { id: "nand-and", family: "nand", title: "AND Gate using NAND Gate", inputs: ["A", "B"] },
+        { id: "nand-or", family: "nand", title: "OR Gate using NAND Gate", inputs: ["A", "B"] },
+        { id: "nand-not", family: "nand", title: "NOT Gate using NAND Gate", inputs: ["A"] },
+        { id: "nor-basic", family: "nor", title: "NOR Gate", inputs: ["A", "B"] },
+        { id: "nor-and", family: "nor", title: "AND Gate using NOR Gate", inputs: ["A", "B"] },
+        { id: "nor-or", family: "nor", title: "OR Gate using NOR Gate", inputs: ["A", "B"] },
+        { id: "nor-not", family: "nor", title: "NOT Gate using NOR Gate", inputs: ["A"] }
+      ];
+      const state = Object.fromEntries(circuits.map((circuit) => [
+        circuit.id,
+        Object.fromEntries(circuit.inputs.map((input) => [input, false]))
+      ]));
+
+      function wirePath(path, high) {
+        return `<path class="wire${high ? " high" : ""}" d="${path}"/>`;
+      }
+      function junction(x, y, high) {
+        return `<circle class="junction${high ? " high" : ""}" cx="${x}" cy="${y}" r="3.3"/>`;
+      }
+      function inputSwitchSvg(name, y, high) {
+        const left = 43, right = 71;
+        return `<g aria-label="Input ${name} ${high ? "on" : "off"}">
+          <text class="small" x="14" y="${y - 19}">Input ${name} - ${high ? "1" : "0"}</text>
+          ${wirePath(`M18 ${y} H${left}`, high)}
+          <circle class="switch-dot" cx="${left}" cy="${y}" r="3.4"/>
+          <circle class="switch-dot" cx="${right}" cy="${y}" r="3.4"/>
+          <path class="switch-lever${high ? " on" : ""}" d="${high ? `M${left} ${y} H${right}` : `M${left} ${y} L${right - 6} ${y - 12}`}"/>
+          ${wirePath(`M${right} ${y} H90`, high)}
+        </g>`;
+      }
+      function gateSymbol(family, x, y, inputs, output) {
+        const body = family === "nand"
+          ? `M${x} ${y - 32} H${x + 34} A32 32 0 0 1 ${x + 34} ${y + 32} H${x} Z`
+          : `M${x} ${y - 32} Q${x + 22} ${y} ${x} ${y + 32} C${x + 30} ${y + 32} ${x + 54} ${y + 17} ${x + 72} ${y} C${x + 54} ${y - 17} ${x + 30} ${y - 32} ${x} ${y - 32} Z`;
+        const bubbleX = family === "nand" ? x + 73 : x + 79;
+        const outputX = family === "nand" ? x + 91 : x + 97;
+        return `<g role="img" aria-label="${family.toUpperCase()} gate, inputs ${inputs.map(Number).join(" and ")}, output ${Number(output)}">
+          <path class="gate-body" d="${body}"/>
+          <circle class="bubble" cx="${bubbleX}" cy="${y}" r="7"/>
+          ${wirePath(`M${bubbleX + 7} ${y} H${outputX}`, output)}
+          <text class="gate-label" x="${x + (family === "nand" ? 31 : 34)}" y="${y + 4}">${family.toUpperCase()}</text>
+        </g>`;
+      }
+      function inputPortX(family, x) {
+        return family === "nor" ? x + 9 : x;
+      }
+      function gateOutputX(family, x) {
+        return family === "nand" ? x + 91 : x + 97;
+      }
+      function outputLedSvg(output) {
+        return `<circle class="output-led-svg${output ? " on" : ""}" cx="634" cy="110" r="11"/>
+          <text class="output-text${output ? " high" : ""}" x="653" y="106">Y = ${Number(output)}</text>
+          <text class="output-text${output ? " high" : ""}" x="653" y="123">${output ? "HIGH" : "LOW"}</text>`;
+      }
+      function evaluateCircuit(id, values) {
+        const a = values.A, b = values.B;
+        switch (id) {
+          case "nand-basic": return !(a && b);
+          case "nand-and": return a && b;
+          case "nand-or": return a || b;
+          case "nand-not": return !a;
+          case "nor-basic": return !(a || b);
+          case "nor-and": return a && b;
+          case "nor-or": return a || b;
+          case "nor-not": return !a;
+          default: throw new Error("Unknown circuit: " + id);
+        }
+      }
+      function renderDiagram(card, circuit, values) {
+        const family = circuit.family;
+        const output = evaluateCircuit(circuit.id, values);
+        const wires = [], switches = [], gates = [], nodes = [];
+        const addSwitch = (name, y) => switches.push(inputSwitchSvg(name, y, values[name]));
+        const addGate = (x, y, inputs, result) => gates.push(gateSymbol(family, x, y, inputs, result));
+        const addOutput = (x, y, result) => {
+          wires.push(wirePath(`M${x} ${y} H623`, result));
+        };
+        const addPairInputs = (x, y, a, b) => {
+          addSwitch("A", 70);
+          addSwitch("B", 150);
+          const portX = inputPortX(family, x);
+          wires.push(wirePath(`M90 70 H140 V${y - 13} H${portX}`, a));
+          wires.push(wirePath(`M90 150 H175 V${y + 13} H${portX}`, b));
+        };
+        const addInverterInput = (gateX, gateY, switchY, signal, branchX = 165) => {
+          addSwitch("A", switchY);
+          const portX = inputPortX(family, gateX);
+          wires.push(wirePath(`M90 ${switchY} H${branchX}`, signal));
+          wires.push(wirePath(`M${branchX} ${switchY} V${gateY - 13} H${portX}`, signal));
+          wires.push(wirePath(`M${branchX} ${switchY} V${gateY + 13} H${portX}`, signal));
+          nodes.push(junction(branchX, switchY, signal));
+        };
+
+        if (circuit.id === "nand-basic" || circuit.id === "nor-basic") {
+          const x = 300, y = 110;
+          addPairInputs(x, y, values.A, values.B);
+          const result = evaluateCircuit(circuit.id, values);
+          addGate(x, y, [values.A, values.B], result);
+          addOutput(gateOutputX(family, x), y, result);
+        } else if (circuit.id === "nand-and" || circuit.id === "nor-or") {
+          const firstX = 215, secondX = 455, y = 110;
+          addPairInputs(firstX, y, values.A, values.B);
+          const intermediate = family === "nand" ? !(values.A && values.B) : !(values.A || values.B);
+          const result = family === "nand"
+            ? !(intermediate && intermediate)
+            : !(intermediate || intermediate);
+          const secondPortX = inputPortX(family, secondX);
+          addGate(firstX, y, [values.A, values.B], intermediate);
+          wires.push(wirePath(`M${gateOutputX(family, firstX)} ${y} H365`, intermediate));
+          wires.push(wirePath(`M365 ${y} V${y - 13} H${secondPortX}`, intermediate));
+          wires.push(wirePath(`M365 ${y} V${y + 13} H${secondPortX}`, intermediate));
+          nodes.push(junction(365, y, intermediate));
+          addGate(secondX, y, [intermediate, intermediate], result);
+          addOutput(gateOutputX(family, secondX), y, result);
+        } else if (circuit.id === "nand-or" || circuit.id === "nor-and") {
+          const firstX = 215, finalX = 465, topY = 65, bottomY = 155, finalY = 110;
+          addInverterInput(firstX, topY, 70, values.A);
+          addSwitch("B", 150);
+          const firstPortX = inputPortX(family, firstX);
+          wires.push(wirePath(`M90 150 H165 V${bottomY - 13} H${firstPortX}`, values.B));
+          wires.push(wirePath(`M165 150 V${bottomY + 13} H${firstPortX}`, values.B));
+          nodes.push(junction(165, 150, values.B));
+          const invA = !values.A;
+          const invB = !values.B;
+          const result = family === "nand" ? !(invA && invB) : !(invA || invB);
+          addGate(firstX, topY, [values.A, values.A], invA);
+          addGate(firstX, bottomY, [values.B, values.B], invB);
+          const finalPortX = inputPortX(family, finalX);
+          wires.push(wirePath(`M${gateOutputX(family, firstX)} ${topY} H365 V${finalY - 13} H${finalPortX}`, invA));
+          wires.push(wirePath(`M${gateOutputX(family, firstX)} ${bottomY} H405 V${finalY + 13} H${finalPortX}`, invB));
+          addGate(finalX, finalY, [invA, invB], result);
+          addOutput(gateOutputX(family, finalX), finalY, result);
+        } else if (circuit.id === "nand-not" || circuit.id === "nor-not") {
+          const x = 300, y = 110, result = !values.A;
+          addInverterInput(x, y, 110, values.A);
+          addGate(x, y, [values.A, values.A], result);
+          addOutput(gateOutputX(family, x), y, result);
+        }
+
+        const svg = card.querySelector(".logic-svg");
+        svg.setAttribute("aria-label", circuit.title + " circuit diagram");
+        svg.innerHTML = `<title>${circuit.title} using ${family.toUpperCase()} gates</title>
+          ${wires.join("")}${switches.join("")}${nodes.join("")}${gates.join("")}`;
+        svg.insertAdjacentHTML("beforeend", outputLedSvg(output));
+      }
+      function renderTruthTable(card, circuit, values) {
+        const table = card.querySelector(".gate-truth");
+        table.tHead.replaceChildren();
+        table.tBodies[0].replaceChildren();
+        const header = document.createElement("tr");
+        circuit.inputs.concat("Y").forEach((input) => {
+          const cell = document.createElement("th");
+          cell.scope = "col";
+          cell.textContent = input;
+          header.append(cell);
+        });
+        table.tHead.append(header);
+
+        const rowCount = 1 << circuit.inputs.length;
+        for (let bits = 0; bits < rowCount; bits += 1) {
+          const rowValues = Object.fromEntries(circuit.inputs.map((input, index) => [
+            input,
+            Boolean((bits >> (circuit.inputs.length - index - 1)) & 1)
+          ]));
+          const row = document.createElement("tr");
+          row.className = circuit.inputs.every((input) => rowValues[input] === values[input]) ? "current" : "";
+          circuit.inputs.concat("Y").forEach((input) => {
+            const cell = document.createElement("td");
+            cell.textContent = String(Number(input === "Y" ? evaluateCircuit(circuit.id, rowValues) : rowValues[input]));
+            row.append(cell);
+          });
+          table.tBodies[0].append(row);
+        }
+      }
+      function renderCircuit(circuit) {
+        const card = root.querySelector(`[data-circuit="${circuit.id}"]`);
+        const values = state[circuit.id];
+        card.querySelector(".input-controls").innerHTML = circuit.inputs.map((input) => `
+          <div class="input-control">
+            <span class="input-name">Input ${input}</span>
+            <button class="input-toggle" type="button" data-input="${input}" aria-pressed="${values[input]}" aria-label="Input ${input} is ${values[input] ? "ON, set OFF" : "OFF, set ON"}">
+              <span>${values[input] ? "ON" : "OFF"}</span><span class="bit">${Number(values[input])}</span>
+            </button>
+          </div>`).join("");
+        const output = evaluateCircuit(circuit.id, values);
+        const readout = card.querySelector(".output-readout");
+        readout.querySelector(".output-led").classList.toggle("on", output);
+        const outputText = readout.querySelector("strong");
+        outputText.textContent = output ? "HIGH (1)" : "LOW (0)";
+        outputText.classList.toggle("high", output);
+        renderDiagram(card, circuit, values);
+        renderTruthTable(card, circuit, values);
+      }
+
+      circuits.forEach(renderCircuit);
+      root.addEventListener("click", (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        const button = target && target.closest(".input-toggle[data-input], .gate-reset");
+        if (!button) return;
+        const card = button.closest("[data-circuit]");
+        const circuit = circuits.find((item) => item.id === card.dataset.circuit);
+        if (!circuit) return;
+        if (button.matches(".gate-reset")) {
+          circuit.inputs.forEach((input) => { state[circuit.id][input] = false; });
+        } else {
+          const input = button.dataset.input;
+          if (!circuit.inputs.includes(input)) return;
+          state[circuit.id][input] = !state[circuit.id][input];
+        }
+        renderCircuit(circuit);
+      });
+    })();
+  </script>
+</body>
+</html>
+

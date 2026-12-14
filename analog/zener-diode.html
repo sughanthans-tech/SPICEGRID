@@ -1,0 +1,517 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zener Diode | SPICEGRID</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b20;color:#f3f6ff;font-family:Arial,sans-serif}
+.page{max-width:1250px;margin:auto;padding:28px 20px 60px}
+header{margin-bottom:25px}
+.back{color:#00d9ff;text-decoration:none;font-weight:bold}
+h1{font-size:clamp(25px,4vw,38px);margin:18px 0 8px}
+.subtitle{color:#aab5d1;line-height:1.6}
+.panel{background:#111831;border:1px solid #26345c;border-radius:15px;padding:20px;margin:18px 0}
+h2{font-size:21px;margin:0 0 16px;color:#00d9ff}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.control{background:#0b1229;padding:14px;border-radius:10px;border:1px solid #27345a}
+label{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#dce5ff;margin-bottom:10px}
+input[type=range]{width:100%;accent-color:#00d9ff}
+select{width:100%;padding:10px;background:#0b1229;color:white;border:1px solid #40527d;border-radius:8px}
+button{background:#00d9ff;color:#061020;border:0;padding:11px 17px;border-radius:8px;font-weight:bold;cursor:pointer}
+button.secondary{background:#27345a;color:#fff}
+.buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.diagram-wrap{overflow-x:auto}
+svg{width:100%;min-width:760px;display:block}
+.wire{stroke:#dce8ff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.component{stroke:#00d9ff;stroke-width:3;fill:#111831}
+.node{fill:#00d9ff}
+.diode{stroke:#ffca66;stroke-width:3;fill:none;stroke-linejoin:round}
+.diagram-label{fill:#f3f6ff;font-size:14px}
+.small-label{fill:#aab5d1;font-size:12px}
+.current{stroke:#b6ff4a;stroke-width:3;stroke-dasharray:8 10;fill:none;animation:flow 1s linear infinite}
+.ledGlow{filter:drop-shadow(0 0 8px #b6ff4a)}
+@keyframes flow{to{stroke-dashoffset:-36}}
+.readings{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.metric{background:#0b1229;padding:15px;border-radius:10px;border:1px solid #27345a}
+.metric span{display:block;color:#9eaccb;font-size:12px;margin-bottom:7px}
+.metric strong{font-size:20px;color:#b6ff4a}
+.status{padding:14px;border-radius:9px;background:#172746;border:1px solid #36517d;line-height:1.6;margin-top:15px}
+.status.good{border-color:#6bce78;color:#b6ffb9}
+.status.warn{border-color:#ffbd59;color:#ffe0a6}
+.math{background:#0b1229;padding:14px;border-radius:9px;margin:10px 0;line-height:1.9;overflow-wrap:anywhere}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.info{background:#0b1229;border:1px solid #27345a;border-radius:10px;padding:16px;line-height:1.65;color:#cbd5ee}
+.info strong{color:#00d9ff}
+table{width:100%;border-collapse:collapse}
+td,th{padding:11px;border-bottom:1px solid #293658;text-align:left}
+th{color:#00d9ff}
+.note{color:#aab5d1;font-size:13px;line-height:1.6}
+@media(max-width:600px){.page{padding:18px 12px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+<a class="back" href="index.html">&larr; Back to Analog Laboratory</a>
+<h1>Zener Diode &ndash; Voltage Regulator</h1>
+<p class="subtitle">Explore forward bias, reverse bias, Zener breakdown, line regulation, load regulation and output verification using an LED indicator.</p>
+</header>
+
+<section class="panel">
+<h2>1. Simulation Controls</h2>
+<div class="controls">
+
+<div class="control">
+<label for="bias">Bias Condition</label>
+<select id="bias">
+<option value="reverse">Reverse Bias &ndash; Voltage Regulator</option>
+<option value="forward">Forward Bias &ndash; Normal Diode</option>
+</select>
+</div>
+
+<div class="control">
+<label for="vin">Input Voltage <strong id="vinVal">12 V</strong></label>
+<input id="vin" type="range" min="0" max="20" step=".5" value="12">
+</div>
+
+<div class="control">
+<label for="vz">Zener Voltage <strong id="vzVal">5.1 V</strong></label>
+<input id="vz" type="range" min="3" max="12" step=".1" value="5.1">
+</div>
+
+<div class="control">
+<label for="rs">Series Resistance Rs <strong id="rsVal">330 &Omega;</strong></label>
+<input id="rs" type="range" min="100" max="1000" step="10" value="330">
+</div>
+
+<div class="control">
+<label for="rl">Load Resistance RL <strong id="rlVal">1 k&Omega;</strong></label>
+<input id="rl" type="range" min="220" max="5000" step="10" value="1000">
+</div>
+
+<div class="control">
+<label for="vf">Diode Forward Voltage <strong id="vfVal">0.7 V</strong></label>
+<input id="vf" type="range" min=".5" max="1.2" step=".05" value=".7">
+</div>
+
+<div class="control">
+<label for="rled">Indicator LED Resistor <strong id="rledVal">330 &Omega;</strong></label>
+<input id="rled" type="range" min="220" max="1000" step="10" value="330">
+</div>
+
+</div>
+
+<div class="buttons">
+<button onclick="resetSimulation()">Reset Simulation</button>
+<button class="secondary" onclick="setLineIncrease()">Input Voltage Increase</button>
+<button class="secondary" onclick="setLineDecrease()">Input Voltage Decrease</button>
+<button class="secondary" onclick="setLoadIncrease()">Load Current Increase</button>
+<button class="secondary" onclick="setLoadDecrease()">Load Current Decrease</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>2. Circuit Diagram</h2>
+<div class="diagram-wrap">
+<svg viewBox="0 0 1000 440" role="img" aria-label="Zener regulator with load resistor and LED output indicator">
+
+<!-- Supply -->
+<circle cx="90" cy="210" r="30" class="component"/>
+<text x="90" y="205" text-anchor="middle" class="diagram-label">+</text>
+<text x="90" y="225" text-anchor="middle" class="diagram-label">&minus;</text>
+<text x="55" y="160" class="diagram-label">Vin</text>
+
+<!-- Input wire and series resistor -->
+<path class="wire" d="M90 180 V130 H190"/>
+<rect x="190" y="113" width="70" height="34" rx="5" class="component"/>
+<text x="225" y="105" text-anchor="middle" class="diagram-label">Rs</text>
+<path class="wire" d="M260 130 H450 V170"/>
+
+<!-- Output positive rail -->
+<path class="wire" d="M450 170 H850"/>
+<circle cx="450" cy="170" r="5" class="node"/>
+<text x="450" y="150" text-anchor="middle" class="diagram-label">Vout</text>
+
+<!-- Bottom ground rail -->
+<path class="wire" d="M90 240 V360 H850"/>
+<path d="M75 360 H105 M82 368 H98 M87 376 H93" stroke="#dce8ff" stroke-width="2"/>
+<text x="90" y="405" text-anchor="middle" class="small-label">Ground / 0 V</text>
+
+<!-- Zener branch -->
+<path class="wire" d="M450 170 V220"/>
+<g id="zenerSymbol">
+<path id="zenerTriangle" class="diode" d="M432 220 L468 220 L450 252 Z"/>
+<path id="zenerBar" class="diode" d="M432 255 H468 M432 255 L440 247 M468 255 L460 263"/>
+</g>
+<path class="wire" d="M450 255 V360"/>
+<text x="475" y="230" class="diagram-label">Zener</text>
+<text id="zenerPolarity" x="475" y="250" class="small-label">Reverse biased</text>
+
+<!-- Load resistor branch -->
+<path class="wire" d="M650 170 V220"/>
+<rect x="634" y="220" width="32" height="75" rx="5" class="component"/>
+<path class="wire" d="M650 295 V360"/>
+<text x="680" y="250" class="diagram-label">RL</text>
+<text x="680" y="270" class="small-label">Load</text>
+<text x="680" y="290" class="small-label">resistor</text>
+
+<!-- LED resistor branch -->
+<path class="wire" d="M850 170 V205"/>
+<rect x="834" y="205" width="32" height="55" rx="5" class="component"/>
+<text x="880" y="230" class="diagram-label">RLED</text>
+<path class="wire" d="M850 260 V280"/>
+
+<!-- LED symbol: anode above, cathode below -->
+<g id="indicatorLED">
+<path id="ledTriangle" d="M832 280 L868 280 L850 310 Z" fill="none" stroke="#b6ff4a" stroke-width="3"/>
+<path d="M832 313 H868" stroke="#b6ff4a" stroke-width="3"/>
+<path id="ledLight" d="M867 285 L886 270 M872 300 L891 285" stroke="#b6ff4a" stroke-width="2" opacity="0"/>
+</g>
+<path class="wire" d="M850 313 V360"/>
+<text x="885" y="310" class="diagram-label">LED</text>
+<text x="885" y="330" class="small-label">Indicator</text>
+
+<!-- Current animations -->
+<path id="seriesFlow" class="current" d="M110 130 H430"/>
+<path id="zenerFlow" class="current" d="M450 180 V345"/>
+<path id="loadFlow" class="current" d="M650 180 V345"/>
+<path id="ledFlow" class="current" d="M850 180 V345"/>
+
+<text x="300" y="95" class="small-label">Series current I</text>
+<text x="465" y="335" class="small-label">IZ</text>
+<text x="665" y="335" class="small-label">IL</text>
+<text x="870" y="355" class="small-label">ILED</text>
+
+</svg>
+</div>
+
+<p class="note">The Zener diode, load resistor and LED indicator branch are connected in parallel across the output. The LED has its own current-limiting resistor. In reverse bias, the Zener cathode is connected to the positive output rail.</p>
+<div id="diagramStatus" class="status"></div>
+</section>
+
+<section class="panel">
+<h2>3. Live Readings</h2>
+<div class="readings">
+<div class="metric"><span>Output Voltage</span><strong id="out">0 V</strong></div>
+<div class="metric"><span>Series Current (I)</span><strong id="seriesCurrent">0 mA</strong></div>
+<div class="metric"><span>Zener Current (IZ)</span><strong id="zenerCurrent">0 mA</strong></div>
+<div class="metric"><span>Load Current (IL)</span><strong id="loadCurrent">0 mA</strong></div>
+<div class="metric"><span>LED Current</span><strong id="ledCurrent">0 mA</strong></div>
+<div class="metric"><span>Series Resistor Drop</span><strong id="rsDrop">0 V</strong></div>
+<div class="metric"><span>Load Power</span><strong id="loadPower">0 mW</strong></div>
+<div class="metric"><span>LED Indicator</span><strong id="ledStatus">OFF</strong></div>
+</div>
+<div id="status" class="status"></div>
+</section>
+
+<section class="panel">
+<h2>4. Calculations</h2>
+<div class="math" id="calculations"></div>
+</section>
+
+<section class="panel">
+<h2>5. Regulation Experiments</h2>
+<div class="info-grid">
+<div class="info">
+<strong>Case 1 &ndash; Input Voltage Increases</strong>
+<p>Keep RL constant and increase Vin. The series current increases. The extra current flows through the Zener diode, helping maintain the output voltage near VZ.</p>
+<p><strong>Line Regulation:</strong> Output voltage remains approximately constant despite changes in input voltage, while the Zener is regulating.</p>
+</div>
+<div class="info">
+<strong>Case 2 &ndash; Input Voltage Decreases</strong>
+<p>Keep RL constant and decrease Vin. The series current decreases. The Zener current decreases to compensate, maintaining the load voltage while sufficient current remains available.</p>
+<p>If the available current becomes too low, regulation is lost.</p>
+</div>
+<div class="info">
+<strong>Case 3 &ndash; Load Current Increases</strong>
+<p>Decrease RL to increase load current. The Zener current decreases as more of the supplied current is used by the load and LED.</p>
+<p>If Zener current reaches zero, the Zener leaves breakdown and the output voltage falls.</p>
+</div>
+<div class="info">
+<strong>Case 4 &ndash; Load Current Decreases</strong>
+<p>Increase RL to decrease load current. The extra current flows through the Zener diode, helping maintain the output voltage.</p>
+<p>The Zener absorbs the additional current within its operating limits.</p>
+</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>6. Working Principle</h2>
+<p class="note">A Zener diode is designed to operate in reverse breakdown. When the reverse voltage reaches its rated Zener voltage, the diode conducts and maintains an approximately constant voltage across itself. Since the Zener diode is connected in parallel with the load, the load receives approximately the same regulated voltage. The LED indicator branch also receives this output voltage through its own resistor.</p>
+<div class="math">
+<strong>Kirchhoff's Current Law:</strong><br>
+I = IZ + IL + ILED<br><br>
+<strong>Series current:</strong><br>
+I = (Vin &minus; Vout) / Rs<br><br>
+<strong>Load current:</strong><br>
+IL = Vout / RL<br><br>
+<strong>LED current:</strong><br>
+ILED = (Vout &minus; Vf) / RLED, when Vout is greater than Vf<br><br>
+<strong>Zener current:</strong><br>
+IZ = I &minus; IL &minus; ILED<br><br>
+<strong>During regulation:</strong><br>
+Vout &asymp; VZ
+</div>
+</section>
+
+<section class="panel">
+<h2>7. Forward and Reverse Bias Comparison</h2>
+<table>
+<tr><th>Condition</th><th>Forward Bias</th><th>Reverse Bias</th></tr>
+<tr><td>Connection</td><td>Anode to positive</td><td>Cathode to positive</td></tr>
+<tr><td>Current</td><td>Flows after forward threshold</td><td>Very small before breakdown</td></tr>
+<tr><td>Voltage</td><td>Approximately Vf</td><td>Approximately VZ during breakdown</td></tr>
+<tr><td>Operation</td><td>Normal diode behavior</td><td>Voltage regulation</td></tr>
+</table>
+</section>
+
+<section class="panel">
+<h2>8. Important Safety Note</h2>
+<p class="note">This is a low-voltage educational simulation. Use only a suitable low-voltage, current-limited laboratory supply in a supervised practical session. Do not connect this experiment directly to mains electricity. Real Zener diodes, LEDs and resistors must be operated within their rated current and power limits.</p>
+</section>
+
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const inputs=["bias","vin","vz","rs","rl","vf","rled"];
+
+function fmt(n,d=2){
+ return Number.isFinite(n)?n.toFixed(d):"0.00";
+}
+
+function updateLabels(){
+ $("vinVal").textContent=$("vin").value+" V";
+ $("vzVal").textContent=fmt(+$("vz").value,1)+" V";
+ $("rsVal").textContent=$("rs").value+" &Omega;";
+ $("rlVal").textContent=(+$("rl").value>=1000?fmt(+$("rl").value/1000,2)+" k&Omega;":$("rl").value+" &Omega;");
+ $("vfVal").textContent=fmt(+$("vf").value,2)+" V";
+ $("rledVal").textContent=$("rled").value+" &Omega;";
+}
+
+function solveOutput(vin,rs,rl,rled,vf,vz,mode){
+ const gLoad=1/rl;
+ const gLed=1/rled;
+
+ if(mode==="forward"){
+   const vfDiode=vf;
+   const loadCurrent=vfDiode/rl;
+   const ledCurrent=Math.max(0,(vfDiode-vf)/rled);
+   const seriesCurrent=Math.max(0,(vin-vfDiode)/rs);
+   const diodeCurrent=Math.max(0,seriesCurrent-loadCurrent-ledCurrent);
+   return {
+     vout:vin>vfDiode?vfDiode:vin/(1+rs*(gLoad+gLed)),
+     regulated:false,
+     I:seriesCurrent,
+     IL:loadCurrent,
+     Iled:ledCurrent,
+     Iz:diodeCurrent,
+     diodeOn:vin>vfDiode
+   };
+ }
+
+ const availableAtVz=vin>vz?(vin-vz)/rs:0;
+ const loadAtVz=vz/rl;
+ const ledAtVz=Math.max(0,(vz-vf)/rled);
+ const zenerAtVz=availableAtVz-loadAtVz-ledAtVz;
+
+ if(vin>vz && zenerAtVz>=0.5/1000){
+   return {
+     vout:vz,
+     regulated:true,
+     I:availableAtVz,
+     IL:loadAtVz,
+     Iled:ledAtVz,
+     Iz:zenerAtVz,
+     diodeOn:true
+   };
+ }
+
+ // Zener is not regulating: calculate the output with the Zener OFF.
+ // Recalculate with the LED conducting only if the resulting voltage exceeds Vf.
+ let vout=vin/(1+rs*gLoad);
+ if(vout>vf){
+   vout=vin/(1+rs*(gLoad+gLed));
+ }
+ const I=Math.max(0,(vin-vout)/rs);
+ const IL=vout/rl;
+ const Iled=vout>vf?Math.max(0,(vout-vf)/rled):0;
+
+ return {
+   vout,
+   regulated:false,
+   I,
+   IL,
+   Iled,
+   Iz:0,
+   diodeOn:false
+ };
+}
+
+function update(){
+ updateLabels();
+
+ const mode=$("bias").value;
+ const vin=+$("vin").value;
+ const vz=+$("vz").value;
+ const rs=+$("rs").value;
+ const rl=+$("rl").value;
+ const vf=+$("vf").value;
+ const rled=+$("rled").value;
+
+ const result=solveOutput(vin,rs,rl,rled,vf,vz,mode);
+ const {vout,regulated,I,IL,Iled,Iz}=result;
+
+ const drop=I*rs;
+ const loadPower=vout*IL;
+ const ledPower=vout*Iled;
+ const rsPower=I*I*rs;
+ const ledOn=vout>vf+0.05 && Iled>0.001;
+
+ $("out").textContent=fmt(vout)+" V";
+ $("seriesCurrent").textContent=fmt(I*1000)+" mA";
+ $("zenerCurrent").textContent=fmt(Iz*1000)+" mA";
+ $("loadCurrent").textContent=fmt(IL*1000)+" mA";
+ $("ledCurrent").textContent=fmt(Iled*1000)+" mA";
+ $("rsDrop").textContent=fmt(drop)+" V";
+ $("loadPower").textContent=fmt(loadPower*1000)+" mW";
+ $("ledStatus").textContent=ledOn?"ON":"OFF";
+ $("ledStatus").style.color=ledOn?"#b6ff4a":"#ff6b6b";
+
+ let message="";
+ let calculation="";
+
+ if(mode==="reverse"){
+   message=regulated
+    ?"Zener is in reverse breakdown. The output is regulated near the selected Zener voltage. The indicator LED verifies the output."
+    :"Zener is not regulating. The available current is insufficient to maintain the selected Zener voltage.";
+
+   calculation=`
+   <strong>Reverse-bias voltage regulator</strong><br>
+   Input voltage Vin = ${fmt(vin)} V<br>
+   Zener voltage VZ = ${fmt(vz)} V<br>
+   Series resistance Rs = ${rs} &Omega;<br>
+   Load resistance RL = ${rl} &Omega;<br>
+   LED resistance RLED = ${rled} &Omega;<br><br>
+
+   <strong>1. Series current</strong><br>
+   I = (Vin &minus; Vout) / Rs<br>
+   I = (${fmt(vin)} &minus; ${fmt(vout)}) / ${rs}<br>
+   I = ${fmt(I*1000)} mA<br><br>
+
+   <strong>2. Load current</strong><br>
+   IL = Vout / RL<br>
+   IL = ${fmt(vout)} / ${rl}<br>
+   IL = ${fmt(IL*1000)} mA<br><br>
+
+   <strong>3. LED current</strong><br>
+   ILED = max(0, (Vout &minus; Vf) / RLED)<br>
+   ILED = ${fmt(Iled*1000)} mA<br><br>
+
+   <strong>4. Zener current</strong><br>
+   IZ = I &minus; IL &minus; ILED<br>
+   IZ = ${fmt(I*1000)} &minus; ${fmt(IL*1000)} &minus; ${fmt(Iled*1000)}<br>
+   IZ = ${fmt(Iz*1000)} mA<br><br>
+
+   <strong>5. Resistor voltage drop</strong><br>
+   VRs = I &times; Rs = ${fmt(drop)} V<br><br>
+
+   <strong>6. Power calculations</strong><br>
+   Load power = Vout &times; IL = ${fmt(loadPower*1000)} mW<br>
+   LED branch power = Vout &times; ILED = ${fmt(ledPower*1000)} mW<br>
+   Series resistor power = I&sup2; &times; Rs = ${fmt(rsPower*1000)} mW<br><br>
+
+   <strong>KCL verification</strong><br>
+   I = IZ + IL + ILED<br>
+   ${fmt(I*1000)} = ${fmt(Iz*1000)} + ${fmt(IL*1000)} + ${fmt(Iled*1000)} mA
+   `;
+ }else{
+   message=vin>vf
+    ?"Forward bias selected. The Zener diode behaves like an ordinary forward-biased diode; reverse-breakdown regulation is not active."
+    :"Input voltage is below the forward voltage. The diode is OFF.";
+
+   calculation=`
+   <strong>Forward-bias calculations</strong><br>
+   Forward voltage Vf = ${fmt(vf)} V<br>
+   Series current I = max(0, (Vin &minus; Vf) / Rs)<br>
+   I = ${fmt(I*1000)} mA<br>
+   Output node voltage &asymp; ${fmt(vout)} V<br>
+   Load current IL = ${fmt(IL*1000)} mA<br>
+   LED current ILED = ${fmt(Iled*1000)} mA<br>
+   Zener diode branch current = ${fmt(Iz*1000)} mA<br>
+   Series resistor drop = ${fmt(drop)} V<br>
+   Reverse-breakdown regulation is not active in forward bias.
+   `;
+ }
+
+ $("status").className="status "+(regulated?"good":"warn");
+ $("status").textContent=message;
+
+ $("diagramStatus").textContent=mode==="reverse"
+  ?"Reverse bias: Zener cathode is connected to the positive output rail and anode to ground. The load and LED indicator are parallel branches."
+  :"Forward bias: Zener anode is positive with respect to its cathode. The diode behaves as a normal forward-biased diode.";
+
+ $("calculations").innerHTML=calculation;
+
+ $("seriesFlow").style.opacity=I>0.0001?"1":"0.12";
+ $("zenerFlow").style.opacity=Iz>0.0001?"1":"0.12";
+ $("loadFlow").style.opacity=IL>0.0001?"1":"0.12";
+ $("ledFlow").style.opacity=ledOn?"1":"0.12";
+
+ $("zenerFlow").style.animationDuration=Math.max(.25,2/(Iz*1000+.5))+"s";
+ $("loadFlow").style.animationDuration=Math.max(.25,2/(IL*1000+.5))+"s";
+ $("ledFlow").style.animationDuration=Math.max(.25,2/(Iled*1000+.5))+"s";
+
+ $("indicatorLED").classList.toggle("ledGlow",ledOn);
+ $("ledLight").setAttribute("opacity",ledOn?"1":"0");
+ $("zenerPolarity").textContent=mode==="reverse"?"Reverse biased":"Forward biased";
+}
+
+inputs.forEach(id=>$(id).addEventListener("input",update));
+
+function resetSimulation(){
+ $("bias").value="reverse";
+ $("vin").value=12;
+ $("vz").value=5.1;
+ $("rs").value=330;
+ $("rl").value=1000;
+ $("vf").value=.7;
+ $("rled").value=330;
+ update();
+}
+
+function setLineIncrease(){
+ $("bias").value="reverse";
+ $("vin").value=Math.min(20,+$("vin").value+2);
+ update();
+}
+
+function setLineDecrease(){
+ $("bias").value="reverse";
+ $("vin").value=Math.max(0,+$("vin").value-2);
+ update();
+}
+
+function setLoadIncrease(){
+ $("bias").value="reverse";
+ $("rl").value=Math.max(220,+$("rl").value-200);
+ update();
+}
+
+function setLoadDecrease(){
+ $("bias").value="reverse";
+ $("rl").value=Math.min(5000,+$("rl").value+500);
+ update();
+}
+
+update();
+</script>
+</body>
+</html>
+
+

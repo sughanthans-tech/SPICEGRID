@@ -1,0 +1,494 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Wheatstone Bridge | SPICEGRID</title>
+<link rel="stylesheet" href="../css/style.css">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b20;color:#f3f6ff;font-family:Arial,sans-serif}
+.page{max-width:1250px;margin:auto;padding:25px 18px 55px}
+nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+a{color:#00d9ff;text-decoration:none;font-weight:bold}
+h1{font-size:clamp(28px,5vw,42px);color:#00d9ff;margin:28px 0 8px}
+h2{font-size:20px;color:#00d9ff;margin-top:0}
+.sub,.note{color:#aab7d4;line-height:1.7}
+.panel{background:#111832;border:1px solid #29375c;border-radius:16px;padding:21px;margin-top:20px}
+.layout{display:grid;grid-template-columns:1.3fr .7fr;gap:18px}
+.diagram-wrap{background:#080f27;border:1px solid #29375c;border-radius:13px;padding:12px}
+svg{width:100%;height:auto;display:block}
+.wire{stroke:#8293b7;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.resistor path{stroke:#00d9ff;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.resistor.removed{opacity:.15}
+.resistor.removed path{stroke:#ff4f79;stroke-dasharray:5 6}
+.component-label{fill:#fff;font-size:17px;font-weight:bold}
+.node{fill:#00d9ff}
+.led-symbol{fill:#26334d;stroke:#9aabc9;stroke-width:3}
+#LED1.on .led-symbol{fill:#ff4fa3;stroke:#ffb0d1;filter:drop-shadow(0 0 13px #ff4fa3)}
+#LED2.on .led-symbol{fill:#b6ff4a;stroke:#e2ffac;filter:drop-shadow(0 0 13px #b6ff4a)}
+.led-label{fill:#fff;font-size:15px;font-weight:bold}
+.particle{fill:#b6ff4a;filter:drop-shadow(0 0 7px #b6ff4a)}
+.current-flow{opacity:0;pointer-events:none}
+.current-flow.active{opacity:1}
+.control{background:#080f27;border:1px solid #29375c;border-radius:11px;padding:14px;margin:12px 0}
+button{border:0;border-radius:9px;padding:11px 15px;font-weight:bold;cursor:pointer;background:#00d9ff;color:#061020}
+button:hover{background:#a6f3ff}
+button.danger{background:#ff4f79;color:#fff}
+button.secondary{background:#29375c;color:#fff}
+.resistor-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.resistor-control{background:#080f27;border:1px solid #29375c;border-radius:10px;padding:12px}
+.resistor-control strong{display:block;margin-bottom:9px}
+.resistor-control button{width:100%;font-size:13px;margin-top:8px}
+.resistor-control input{width:100%;padding:9px;margin:7px 0;background:#111832;color:white;border:1px solid #40547e;border-radius:7px}
+.switchrow{display:flex;gap:10px;flex-wrap:wrap}
+select{background:#111832;color:white;border:1px solid #40547e;border-radius:8px;padding:10px}
+.indicator{display:flex;align-items:center;gap:13px;background:#080f27;padding:14px;border-radius:11px;margin-top:12px}
+.lamp{height:24px;width:24px;border-radius:50%;background:#39445d;border:2px solid #8293b7;flex-shrink:0}
+.lamp.green{background:#b6ff4a;box-shadow:0 0 15px #b6ff4a}
+.lamp.red{background:#ff4f79;box-shadow:0 0 15px #ff4f79}
+.lamp.pink{background:#ff4fa3;box-shadow:0 0 15px #ff4fa3}
+.status{font-size:17px;font-weight:bold}
+.good{color:#b6ff4a}
+.bad{color:#ff789b}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.metric{background:#080f27;border:1px solid #29375c;border-radius:11px;padding:15px}
+.metric span{display:block;color:#9eaccb;font-size:13px;margin-bottom:9px}
+.metric strong{font-size:20px;color:#b6ff4a}
+.formula{background:#080f27;padding:15px;border-radius:10px;line-height:1.9;margin-top:13px}
+.note{font-size:13px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}}
+@media(max-width:500px){.grid{grid-template-columns:1fr 1fr}.panel{padding:14px}}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<nav>
+<a href="index.html">&larr; Analog Laboratory</a>
+<a href="../index.html">SPICEGRID Home</a>
+</nav>
+
+<h1>Interactive Wheatstone Bridge</h1>
+<p class="sub">
+Change or remove any resistor to create an imbalance.
+Observe the LED glow and animated conventional current flowing
+from the positive terminal to the negative terminal.
+</p>
+
+<div class="layout">
+
+<section class="panel">
+<h2>Wheatstone Bridge Circuit</h2>
+
+<div class="diagram-wrap">
+<svg viewBox="0 0 680 550" role="img" aria-label="Wheatstone bridge with four resistors and two opposite LEDs">
+
+<defs>
+<!-- Normal polarity: conventional current travels top to bottom -->
+<path id="flowPath1" d="M340 25 L340 75 L245 175 L150 275 L260 235 L420 235 L530 275 L435 375 L340 475 L340 525"/>
+<path id="flowPath2" d="M340 25 L340 75 L435 175 L530 275 L420 315 L260 315 L150 275 L245 375 L340 475 L340 525"/>
+
+<!-- Reversed polarity: conventional current travels bottom to top -->
+<path id="reverseFlow1" d="M340 525 L340 475 L435 375 L530 275 L420 235 L260 235 L150 275 L245 175 L340 75 L340 25"/>
+<path id="reverseFlow2" d="M340 525 L340 475 L245 375 L150 275 L260 315 L420 315 L530 275 L435 175 L340 75 L340 25"/>
+</defs>
+
+<!-- Battery and bridge wires -->
+<path class="wire" d="M340 25 V75 M340 475 V525"/>
+<path class="wire" d="M340 75 L280 140 M210 210 L150 275"/>
+<path class="wire" d="M150 275 L210 340 M280 410 L340 475"/>
+<path class="wire" d="M340 75 L400 140 M470 210 L530 275"/>
+<path class="wire" d="M530 275 L470 340 M400 410 L340 475"/>
+
+<!-- R1 -->
+<g id="R1" class="resistor" transform="translate(245 175) rotate(-45)">
+<path d="M-50 0 H-38 L-25 -13 L-5 13 L15 -13 L35 13 L50 0"/>
+</g>
+<text x="175" y="160" class="component-label">R1</text>
+
+<!-- R2 -->
+<g id="R2" class="resistor" transform="translate(245 375) rotate(45)">
+<path d="M-50 0 H-38 L-25 -13 L-5 13 L15 -13 L35 13 L50 0"/>
+</g>
+<text x="175" y="405" class="component-label">R2</text>
+
+<!-- R3 -->
+<g id="R3" class="resistor" transform="translate(435 175) rotate(45)">
+<path d="M-50 0 H-38 L-25 -13 L-5 13 L15 -13 L35 13 L50 0"/>
+</g>
+<text x="490" y="160" class="component-label">R3</text>
+
+<!-- R4 -->
+<g id="R4" class="resistor" transform="translate(435 375) rotate(-45)">
+<path d="M-50 0 H-38 L-25 -13 L-5 13 L15 -13 L35 13 L50 0"/>
+</g>
+<text x="490" y="405" class="component-label">R4</text>
+
+<!-- LED 1 branch -->
+<path class="wire" d="M150 275 H260 V235 H300 M380 235 H420 V275 H530"/>
+<g id="LED1" transform="translate(340 235)">
+<path class="led-symbol" d="M-30 -17 L0 0 L-30 17 Z"/>
+<path d="M5 -20 V20" stroke="#fff" stroke-width="4"/>
+<path d="M-17 -25 L-8 -36 M-5 -21 L4 -32" stroke="#ffb0d1" stroke-width="2"/>
+</g>
+<text x="340" y="195" text-anchor="middle" class="led-label">LED 1 -></text>
+
+<!-- LED 2 branch -->
+<path class="wire" d="M150 275 H260 V315 H300 M380 315 H420 V275 H530"/>
+<g id="LED2" transform="translate(340 315)">
+<path class="led-symbol" d="M30 -17 L0 0 L30 17 Z"/>
+<path d="M-5 -20 V20" stroke="#fff" stroke-width="4"/>
+<path d="M17 -25 L8 -36 M5 -21 L-4 -32" stroke="#caff85" stroke-width="2"/>
+</g>
+<text x="340" y="365" text-anchor="middle" class="led-label">&larr; LED 2</text>
+
+<!-- Junctions -->
+<circle class="node" cx="340" cy="75" r="6"/>
+<circle class="node" cx="150" cy="275" r="6"/>
+<circle class="node" cx="530" cy="275" r="6"/>
+<circle class="node" cx="340" cy="475" r="6"/>
+
+<circle cx="340" cy="25" r="7" fill="#b6ff4a"/>
+<circle cx="340" cy="525" r="7" fill="#b6ff4a"/>
+
+<text id="topTerminalLabel" x="360" y="30" fill="#fff" font-size="16">+5 V</text>
+<text id="bottomTerminalLabel" x="360" y="530" fill="#fff" font-size="16">&minus; Negative</text>
+
+<text x="90" y="255" fill="#9eaccb" font-size="13">Left junction</text>
+<text x="485" y="255" fill="#9eaccb" font-size="13">Right junction</text>
+
+<!-- Normal current through LED 1 -->
+<g id="flow1" class="current-flow">
+<circle class="particle" r="5">
+<animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#flowPath1"/></animateMotion>
+</circle>
+<circle class="particle" r="5">
+<animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite"><mpath href="#flowPath1"/></animateMotion>
+</circle>
+<circle class="particle" r="5">
+<animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite"><mpath href="#flowPath1"/></animateMotion>
+</circle>
+</g>
+
+<!-- Normal current through LED 2 -->
+<g id="flow2" class="current-flow">
+<circle class="particle" r="5">
+<animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#flowPath2"/></animateMotion>
+</circle>
+<circle class="particle" r="5">
+<animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite"><mpath href="#flowPath2"/></animateMotion>
+</circle>
+<circle class="particle" r="5">
+<animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite"><mpath href="#flowPath2"/></animateMotion>
+</circle>
+</g>
+
+<!-- Reversed current through LED 1 -->
+<g id="reverseFlow1" class="current-flow">
+<circle class="particle" r="5">
+<animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#reverseFlow1"/></animateMotion>
+</circle>
+<circle class="particle" r="5">
+<animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite"><mpath href="#reverseFlow1"/></animateMotion>
+</circle>
+<circle class="particle" r="5">
+<animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite"><mpath href="#reverseFlow1"/></animateMotion>
+</circle>
+</g>
+
+<!-- Reversed current through LED 2 -->
+<g id="reverseFlow2" class="current-flow">
+<circle class="particle" r="5">
+<animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#reverseFlow2"/></animateMotion>
+</circle>
+<circle class="particle" r="5">
+<animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite"><mpath href="#reverseFlow2"/></animateMotion>
+</circle>
+<circle class="particle" r="5">
+<animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite"><mpath href="#reverseFlow2"/></animateMotion>
+</circle>
+</g>
+
+</svg>
+</div>
+
+<p class="note">
+Green particles represent conventional current. They travel from
+the positive terminal towards the negative terminal.
+</p>
+</section>
+
+<section class="panel">
+<h2>Experiment Controls</h2>
+
+<div class="control">
+<strong>Power Supply</strong>
+<div class="switchrow" style="margin-top:12px">
+<button id="powerButton">Switch ON</button>
+<button class="secondary" id="resetButton">Reset Circuit</button>
+</div>
+<p class="note" id="powerText">Power is currently OFF.</p>
+</div>
+
+<div class="control">
+<label for="polarity">Supply Polarity</label>
+<select id="polarity">
+<option value="normal">Normal (+5 V at top)</option>
+<option value="reverse">Reversed (+5 V at bottom)</option>
+</select>
+</div>
+
+<h2>Remove / Reconnect Resistors</h2>
+<div class="resistor-list" id="resistorControls"></div>
+<p class="note">Change any resistor value to observe the bridge imbalance.</p>
+
+<div class="indicator">
+<div id="bridgeLamp" class="lamp"></div>
+<div>
+<div class="note">Bridge Condition</div>
+<div id="bridgeStatus" class="status">POWER OFF</div>
+</div>
+</div>
+
+<div class="indicator">
+<div id="ledLamp" class="lamp"></div>
+<div>
+<div class="note">LED Indication</div>
+<div id="ledStatus" class="status">Both LEDs OFF</div>
+</div>
+</div>
+</section>
+
+</div>
+
+<section class="panel">
+<h2>Live Simulation Readings</h2>
+<div class="grid">
+<div class="metric"><span>Supply Voltage</span><strong id="voltage">0 V</strong></div>
+<div class="metric"><span>Connected Resistors</span><strong id="resistorCount">4 / 4</strong></div>
+<div class="metric"><span>Junction Difference</span><strong id="difference">0 V</strong></div>
+<div class="metric"><span>Left Junction</span><strong id="leftVoltage">0 V</strong></div>
+<div class="metric"><span>Right Junction</span><strong id="rightVoltage">0 V</strong></div>
+<div class="metric"><span>Estimated LED Current</span><strong id="current">0 mA</strong></div>
+</div>
+<div class="formula" id="calculation">Switch ON to begin the experiment.</div>
+</section>
+
+<section class="panel">
+<h2>Working Principle</h2>
+<ul class="sub">
+<li>When all four resistors have equal resistance, the bridge is balanced. Both junctions have equal voltage, so both LEDs remain OFF.</li>
+<li>Removing any one resistor creates an open arm and an imbalance. One LED glows.</li>
+<li>Changing any one resistor's value changes its junction voltage. The sensitive LED indicator shows the imbalance.</li>
+<li>Reversing the supply polarity reverses the junction voltage difference and changes which LED glows.</li>
+<li>Conventional current flows from the positive terminal towards the negative terminal.</li>
+</ul>
+<p class="note">
+Educational model: the LEDs are represented as sensitive imbalance indicators
+so that small resistance changes are visible. The current is an estimated
+simulation value, not a physical circuit design.
+</p>
+</section>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const names = ["R1","R2","R3","R4"];
+const present = {R1:true,R2:true,R3:true,R4:true};
+const resistance = {R1:100,R2:100,R3:100,R4:100};
+
+let powerOn = false;
+let polarity = "normal";
+
+function buildControls(){
+  $("resistorControls").innerHTML = names.map(name => `
+    <div class="resistor-control">
+      <strong>${name}</strong>
+      <label class="note">Resistance (&Omega;)</label>
+      <input id="value${name}" type="number" min="1" max="10000" value="100">
+      <button class="danger" id="toggle${name}">Remove ${name}</button>
+    </div>
+  `).join("");
+
+  names.forEach(name => {
+    $("toggle"+name).addEventListener("click", () => {
+      present[name] = !present[name];
+      update();
+    });
+
+    $("value"+name).addEventListener("input", () => {
+      const value = Number($("value"+name).value);
+      if(value > 0 && value <= 10000){
+        resistance[name] = value;
+        update();
+      }
+    });
+  });
+}
+
+function update(){
+  const count = names.filter(n => present[n]).length;
+
+  // Positive terminal is at the top in normal mode.
+  // Positive terminal is at the bottom in reversed mode.
+  const top = polarity === "normal" ? 5 : 0;
+  const bottom = polarity === "normal" ? 0 : 5;
+
+  function midpoint(topName,bottomName){
+    const rt = resistance[topName];
+    const rb = resistance[bottomName];
+
+    if(present[topName] && present[bottomName]){
+      return bottom + (top-bottom)*rb/(rt+rb);
+    }
+
+    if(!present[topName] && present[bottomName]) return bottom;
+    if(present[topName] && !present[bottomName]) return top;
+
+    return (top+bottom)/2;
+  }
+
+  const leftV = midpoint("R1","R2");
+  const rightV = midpoint("R3","R4");
+  const difference = leftV-rightV;
+
+  const ledThreshold = 0.05;
+  const virtualResistance = 220;
+
+  let led1On = false;
+  let led2On = false;
+  let current = 0;
+
+  if(powerOn && Math.abs(difference) >= ledThreshold){
+    if(difference > 0){
+      led1On = true;
+    }else{
+      led2On = true;
+    }
+
+    current = Math.abs(difference)/virtualResistance*1000;
+  }
+
+  names.forEach(name => {
+    $(name).classList.toggle("removed",!present[name]);
+
+    $("toggle"+name).textContent =
+      present[name] ? "Remove "+name : "Reconnect "+name;
+
+    $("toggle"+name).className = present[name] ? "danger" : "";
+  });
+
+  $("powerButton").textContent = powerOn ? "Switch OFF" : "Switch ON";
+  $("powerButton").className = powerOn ? "danger" : "";
+
+  $("powerText").textContent =
+    powerOn ? "Power is currently ON." : "Power is currently OFF.";
+
+  $("polarity").value = polarity;
+
+  $("topTerminalLabel").textContent =
+    polarity === "normal" ? "+5 V" : "&minus; Negative";
+
+  $("bottomTerminalLabel").textContent =
+    polarity === "normal" ? "&minus; Negative" : "+5 V";
+
+  $("LED1").classList.toggle("on",led1On);
+  $("LED2").classList.toggle("on",led2On);
+
+  // Conventional current direction:
+  // Normal: positive top to negative bottom.
+  // Reversed: positive bottom to negative top.
+  $("flow1").classList.toggle("active",led1On && polarity==="normal");
+  $("flow2").classList.toggle("active",led2On && polarity==="normal");
+
+  $("reverseFlow1").classList.toggle("active",led1On && polarity==="reverse");
+  $("reverseFlow2").classList.toggle("active",led2On && polarity==="reverse");
+
+  $("voltage").textContent = powerOn ? "5 V" : "0 V";
+  $("resistorCount").textContent = count+" / 4";
+
+  $("difference").textContent =
+    powerOn ? Math.abs(difference).toFixed(3)+" V" : "0 V";
+
+  $("leftVoltage").textContent =
+    powerOn ? leftV.toFixed(3)+" V" : "0 V";
+
+  $("rightVoltage").textContent =
+    powerOn ? rightV.toFixed(3)+" V" : "0 V";
+
+  $("current").textContent = current.toFixed(2)+" mA";
+
+  const balanced = Math.abs(difference)<0.001;
+
+  $("bridgeStatus").textContent =
+    !powerOn ? "POWER OFF" : balanced ? "BALANCED" : "UNBALANCED";
+
+  $("bridgeStatus").className =
+    "status "+(!powerOn ? "" : balanced ? "good" : "bad");
+
+  $("bridgeLamp").className =
+    "lamp "+(!powerOn ? "" : balanced ? "green" : "red");
+
+  $("ledStatus").textContent =
+    led1On ? "LED 1 GLOWING" :
+    led2On ? "LED 2 GLOWING" : "Both LEDs OFF";
+
+  $("ledLamp").className =
+    "lamp "+(led1On ? "pink" : led2On ? "green" : "");
+
+  if(!powerOn){
+    $("calculation").innerHTML =
+      "<strong>Power is OFF.</strong><br>Switch ON to begin.";
+  }else{
+    $("calculation").innerHTML =
+      "<strong>"+(balanced ? "Balanced bridge" : "Unbalanced bridge")+"</strong><br>"+
+      "Left junction voltage = "+leftV.toFixed(3)+" V<br>"+
+      "Right junction voltage = "+rightV.toFixed(3)+" V<br>"+
+      "Junction difference = "+Math.abs(difference).toFixed(3)+" V<br>"+
+      "R1 = "+(present.R1 ? resistance.R1+" &Omega;" : "Disconnected")+"<br>"+
+      "R2 = "+(present.R2 ? resistance.R2+" &Omega;" : "Disconnected")+"<br>"+
+      "R3 = "+(present.R3 ? resistance.R3+" &Omega;" : "Disconnected")+"<br>"+
+      "R4 = "+(present.R4 ? resistance.R4+" &Omega;" : "Disconnected")+"<br>"+
+      "LED 1 = "+(led1On ? "GLOWING" : "OFF")+"<br>"+
+      "LED 2 = "+(led2On ? "GLOWING" : "OFF")+"<br>"+
+      "Estimated indicator current = "+current.toFixed(2)+" mA<br>"+
+      "<small>Visual indicator threshold = "+ledThreshold.toFixed(2)+" V.</small>";
+  }
+}
+
+$("powerButton").addEventListener("click",()=>{
+  powerOn = !powerOn;
+  update();
+});
+
+$("polarity").addEventListener("change",()=>{
+  polarity = $("polarity").value;
+  update();
+});
+
+$("resetButton").addEventListener("click",()=>{
+  powerOn = false;
+  polarity = "normal";
+
+  names.forEach(name=>{
+    present[name] = true;
+    resistance[name] = 100;
+    $("value"+name).value = 100;
+  });
+
+  update();
+});
+
+buildControls();
+update();
+</script>
+</body>
+</html>
+
+

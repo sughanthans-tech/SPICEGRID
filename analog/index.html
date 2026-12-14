@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analog Laboratory | SPICEGRID</title>
+<link rel="stylesheet" href="../css/style.css">
+
+<style>
+body {
+    background: #080B20;
+    color: #F4F7FF;
+    font-family: Arial, sans-serif;
+}
+.analog-hero {
+    text-align: center;
+    padding: 75px 20px 45px;
+}
+.eyebrow {
+    color: #00D9FF;
+    letter-spacing: 3px;
+    font-size: 12px;
+    font-weight: bold;
+}
+.analog-hero h1 {
+    font-size: clamp(36px, 6vw, 58px);
+    margin: 15px 0;
+    background: linear-gradient(90deg, #00D9FF, #A855F7, #FF4FA3);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+.analog-hero p {
+    color: #AAB5D0;
+    max-width: 650px;
+    margin: auto;
+    line-height: 1.7;
+}
+.experiments {
+    max-width: 1150px;
+    margin: auto;
+    padding: 20px 25px 80px;
+}
+.section-heading {
+    font-size: 27px;
+    margin: 30px 0 25px;
+}
+.experiment-group {
+    margin-bottom: 45px;
+}
+.group-title {
+    color: #00D9FF;
+    font-size: 19px;
+    margin-bottom: 18px;
+}
+.lab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 22px;
+}
+.lab-card {
+    background: linear-gradient(145deg, #151D3B, #10152D);
+    border: 1px solid #29365C;
+    border-radius: 17px;
+    padding: 25px;
+    transition: 0.3s;
+    display: flex;
+    flex-direction: column;
+    min-height: 210px;
+}
+.lab-card:hover {
+    transform: translateY(-7px);
+    border-color: #00D9FF;
+    box-shadow: 0 10px 35px #00d9ff20;
+}
+.card-tag {
+    color: #A855F7;
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: bold;
+}
+.lab-card h3 {
+    font-size: 20px;
+    margin: 14px 0 10px;
+}
+.lab-card p {
+    color: #AAB5D0;
+    line-height: 1.6;
+    font-size: 14px;
+}
+.lab-card a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin-top: auto;
+    padding: 12px 16px;
+    background: #00D9FF;
+    color: #080B20;
+    text-decoration: none;
+    border-radius: 9px;
+    font-weight: bold;
+    text-align: center;
+    transition: 0.25s;
+}
+.lab-card a:hover {
+    background: #A855F7;
+    color: white;
+}
+.arrow {
+    display: inline-block;
+    font-size: 19px;
+    font-weight: bold;
+    transition: transform 0.3s ease;
+}
+.lab-card a:hover .arrow {
+    transform: translateX(6px);
+}
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 30px;
+    color: #00D9FF;
+    text-decoration: none;
+    font-weight: bold;
+    transition: color 0.3s;
+}
+.back-link:hover {
+    color: #A855F7;
+}
+.back-arrow {
+    display: inline-block;
+    font-size: 21px;
+    transition: transform 0.3s ease;
+}
+.back-link:hover .back-arrow {
+    transform: translateX(-6px);
+}
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #8792B0;
+    border-top: 1px solid #29365C;
+}
+@media(max-width:600px) {
+    .analog-hero { padding-top: 45px; }
+    .experiments {
+        padding-left: 17px;
+        padding-right: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="../index.html" class="logo">SPICEGRID</a>
+    <nav>
+        <a href="../index.html">Home</a>
+        <a href="index.html">Analog Lab</a>
+        <a href="../digital/index.html">Digital Lab</a>
+        <a href="../simulation.html">Simulation</a>
+    </nav>
+</header>
+
+<section class="analog-hero">
+    <p class="eyebrow">ELECTRONICS - VIRTUAL LABORATORY</p>
+    <h1>Analog Laboratory</h1>
+    <p>Discover analog electronics through interactive circuit construction, real-time calculations, waveform visualization and virtual experiments.</p>
+</section>
+
+<main class="experiments">
+
+<h2 class="section-heading">Explore Analog Experiments</h2>
+
+<!-- 01 RESISTOR AND LED CIRCUITS -->
+<section class="experiment-group">
+<h3 class="group-title">01 - Resistor and LED Circuits</h3>
+<div class="lab-grid">
+
+<article class="lab-card">
+<p class="card-tag">RESISTOR CIRCUIT</p>
+<h3>Resistors in Series</h3>
+<p>Explore equivalent resistance, voltage distribution and circuit current in series-connected resistors with an LED.</p>
+<a href="resistors-series.html">Open Simulator <span class="arrow">&rarr;</span></a>
+</article>
+
+<article class="lab-card">
+<p class="card-tag">RESISTOR CIRCUIT</p>
+<h3>Resistors in Parallel</h3>
+<p>Understand equivalent resistance, branch currents and voltage in parallel circuits with an LED.</p>
+<a href="resistors-parallel.html">Open Simulator <span class="arrow">&rarr;</span></a>
+</article>
+
+<article class="lab-card">
+<p class="card-tag">LED CIRCUIT</p>
+<h3>LED in Series</h3>
+<p>Study series LED connections, current limiting and voltage distribution.</p>
+<a href="led-series.html">Open Simulator <span class="arrow">&rarr;</span></a>
+</article>
+
+<article class="lab-card">
+<p class="card-tag">LED CIRCUIT</p>
+<h3>LED in Parallel</h3>
+<p>Explore parallel LED branches, current distribution and circuit behaviour.</p>
+<a href="led-parallel.html">Open Simulator <span class="arrow">&rarr;</span></a>
+</article>
+
+<article class="lab-card">
+<p class="card-tag">BATTERY CIRCUIT</p>
+<h3>Batteries in Series</h3>
+<p>Explore how two batteries connected in series increase total voltage and operate a resistor and LED.</p>
+<a href="batteries-series.html">Open Simulator <span class="arrow">&rarr;</span></a>
+</article>
+
+<article class="lab-card">
+<p class="card-tag">BATTERY CIRCUIT</p>
+<h3>Batteries in Parallel</h3>
+<p>Understand parallel battery connections, voltage and current sharing through a resistor and LED.</p>
+<a href="batteries-parallel.html">Open Simulator <span class="arrow">&rarr;</span></a>
+</article>
+
+</div>
+</section>
+
+<!-- 02 WHEATSTONE BRIDGE -->
+<section class="experiment-group">
+<h3 class="group-title">02 - Wheatstone Bridge</h3>
+<div class="lab-grid">
+
+<article class="lab-card">
+<p class="card-tag">BRIDGE CIRCUIT</p>
+<h3>Resistive Wheatstone Bridge</h3>
+<p>Explore bridge balance and unbalanced conditions using four resistors and two indicator LEDs.</p>
+<a href="wheatstone-bridge.html">Open Simulator <span class="arrow">&rarr;</span></a>
+</article>
+
+</div>
+</section>
+
+<!-- 03 WAVE SHAPING -->
+<section class="experiment-group">
+<h3 class="group-title">03 - Wave Shaping and Diode Circuits</h3>
+<div class="lab-grid">
+
+<article class="lab-card">
+<p class="card-tag">CLIPPER CIRCUIT</p>
+<h3>Series Clipper</h3>
+<p>Investigate positive and negative series clipping with waveform visualization and bias control.</p>
+<a href="series-clipper.html">Open Simulator <span class="arrow">&rarr;</span></a>
+</article>
+
+<article class="lab-card">
+<p class="card-tag">CLIPPER CIRCUIT</p>
+<h3>Shunt Clipper</h3>
+<p>Study positive and negative shunt clipping and observe output waveforms.</p>
+<a href="shunt-clipper.html">Open Simulator <span class="arrow">&rarr;</span></a>
+</article>
+
+<article class="lab-card">
+<p class="card-tag">CLIPPER CIRCUIT</p>
+<h3>Dual Combination Clipper</h3>
+<p>Explore positive and negative clipping levels using two biased diode branches.</p>
+<a href="dual-combination-clipper.html">Open Simulator <span class="arrow">&rarr;</span></a>
+</article>
+
+<article class="lab-card">
+<p class="card-tag">CLAMPER CIRCUIT</p>
+<h3>Simple Clamper</h3>
+<p>Understand capacitor-based DC restoration and positive and negative waveform clamping.</p>
+<a href="clamper.html">Open Simulator <span class="arrow">&rarr;</span></a>
+</article>
+
+<article class="lab-card">
+<p class="card-tag">VOLTAGE MULTIPLIER</p>
+<h3>Voltage Doubler</h3>
+<p>Explore capacitor-diode voltage multiplication and output voltage behaviour.</p>
+<a href="voltage-doubler.html">Open Simulator <span class="arrow">&rarr;</span></a>
+</article>
+
+<article class="lab-card">
+<p class="card-tag">VOLTAGE MULTIPLIER</p>
+<h3>Voltage Tripler</h3>
+<p>Understand multi-stage voltage multiplication using diodes and capacitors.</p>
+<a href="voltage-tripler.html">Open Simulator <span class="arrow">&rarr;</span></a>
+</article>
+
+<article class="lab-card">
+<p class="card-tag">ZENER DIODE</p>
+<h3>Zener Diode</h3>
+<p>Investigate forward and reverse bias characteristics and voltage regulation.</p>
+<a href="zener-diode.html">Open Simulator <span class="arrow">&rarr;</span></a>
+</article>
+
+</div>
+</section>
+
+<!-- 04 REGULATED POWER SUPPLY -->
+<section class="experiment-group">
+<h3 class="group-title">04 - Regulated DC Power Supply</h3>
+<div class="lab-grid">
+
+<article class="lab-card">
+<p class="card-tag">POWER SUPPLY</p>
+<h3>Regulated DC Power Supply</h3>
+<p>Simulate the AC-to-DC conversion process from a 230 V AC input to a regulated 5 V DC output.</p>
+<a href="regulated-power-supply.html">Open Simulator <span class="arrow">&rarr;</span></a>
+</article>
+
+</div>
+</section>
+
+<a class="back-link" href="../index.html">
+<span class="back-arrow">&larr;</span> Back to SPICEGRID Home
+</a>
+
+</main>
+
+<footer>
+<p>SPICEGRID &copy; 2026 | Interactive Electronics Virtual Laboratory</p>
+</footer>
+
+</body>
+</html>

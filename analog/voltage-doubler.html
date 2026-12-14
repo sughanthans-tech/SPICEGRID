@@ -1,0 +1,480 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voltage Doubler | SPICEGRID</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b20;color:#f3f6ff;font-family:Arial,sans-serif}
+.page{max-width:1200px;margin:auto;padding:25px 18px}
+h1{color:#00d9ff}
+h2{font-size:19px;color:#00d9ff;margin-top:0}
+.subtitle,.note{color:#aab5d0;line-height:1.6}
+.panel{background:#111832;border:1px solid #29365d;border-radius:14px;padding:20px;margin-bottom:20px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px}
+.control label{display:block;color:#cbd5f1;margin-bottom:9px;font-size:14px}
+input[type=range]{width:100%;accent-color:#00d9ff}
+.value{color:#00d9ff;font-weight:bold}
+button{background:#00d9ff;color:#071020;border:0;border-radius:7px;padding:11px 20px;font-weight:bold;cursor:pointer}
+.diagram{width:100%;max-width:850px;display:block;margin:auto}
+.wire{stroke:#00d9ff;stroke-width:3;fill:none;stroke-linecap:round}
+.component{stroke:#f3f6ff;stroke-width:2.5;fill:none}
+.node{fill:#00d9ff}
+.diagram text{font-family:Arial,sans-serif;fill:#f3f6ff;font-size:14px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.metric{background:#080f27;border:1px solid #29365d;padding:15px;border-radius:9px}
+.metric small{display:block;color:#aab5d0;margin-bottom:8px}
+.metric strong{color:#b6ff4a;font-size:19px}
+.states{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.state{background:#080f27;border:1px solid #29365d;border-radius:9px;padding:15px}
+.state strong{display:block;color:#b6ff4a;margin-top:8px}
+.graph-wrap,.table-wrap{overflow-x:auto}
+canvas{display:block;width:100%;min-width:650px;height:400px;background:#080f27;border:1px solid #29365d;border-radius:9px}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{padding:11px;text-align:center;border-bottom:1px solid #29365d}
+th{color:#00d9ff}
+@media(max-width:600px){.page{padding:15px 11px}.panel{padding:14px}}
+
+.visual-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+.visual-row .panel {
+    min-width: 0;
+}
+.visual-row canvas {
+    min-width: 0;
+}
+@media (max-width: 850px) {
+    .visual-row {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>Half-Wave Voltage Doubler</h1>
+<p class="subtitle">Two diodes and two capacitors convert an AC input into a higher DC output voltage.</p>
+
+<div class="visual-row">
+<div class="panel">
+<h2>Actual Circuit Diagram</h2>
+
+<svg class="diagram" viewBox="0 0 760 440">
+
+<!-- AC source -->
+<circle cx="105" cy="205" r="34" class="component"/>
+<path d="M85 205 Q95 185 105 205 T125 205"
+stroke="#b6ff4a" stroke-width="2.5" fill="none"/>
+<text x="105" y="260" text-anchor="middle">AC Input</text>
+<text x="105" y="280" text-anchor="middle" id="inputLabel">10 V peak</text>
+
+<!-- AC upper wire to C1 -->
+<path d="M105 171 V100 H235" class="wire"/>
+
+<!-- C1 series capacitor -->
+<path d="M235 82 V118 M250 82 V118" class="component"/>
+<path d="M235 100 H250 M250 100 H390" class="wire"/>
+<text x="242" y="65" text-anchor="middle">C1</text>
+
+<!-- Main junction -->
+<circle cx="390" cy="100" r="5" class="node"/>
+<text x="390" y="78" text-anchor="middle">Junction A</text>
+
+
+<!-- D1: anode at bottom, cathode at top -->
+<path d="M390 100 V170" class="wire"/>
+<path d="M370 205 L410 205 L390 178 Z"
+fill="#00d9ff" stroke="#00d9ff" stroke-width="2"/>
+<path d="M370 170 H410"
+stroke="#f3f6ff" stroke-width="4"/>
+<path d="M390 205 V345" class="wire"/>
+<text x="345" y="190" text-anchor="end">D1</text>
+
+<!-- Common return -->
+<path d="M105 239 V345 H650" class="wire"/>
+<circle cx="390" cy="345" r="5" class="node"/>
+
+<!-- D2 series output branch -->
+<path d="M390 100 H465" class="wire"/>
+<path d="M465 80 L465 120 L510 100 Z"
+fill="#00d9ff" stroke="#00d9ff" stroke-width="2"/>
+<path d="M516 80 V120" stroke="#f3f6ff" stroke-width="4"/>
+<path d="M516 100 H650" class="wire"/>
+<text x="490" y="65" text-anchor="middle">D2</text>
+
+<!-- Output capacitor C2 -->
+<circle cx="650" cy="100" r="5" class="node"/>
+<path d="M650 100 V220 M630 230 H670 M630 245 H670 M650 245 V345" class="wire"/>
+<text x="685" y="242">C2</text>
+
+<!-- Output terminals -->
+<text x="665" y="85">+</text>
+<text x="665" y="365">&minus;</text>
+<text x="705" y="175" text-anchor="middle">DC Output</text>
+
+<!-- Reference labels -->
+<text x="390" y="390" text-anchor="middle">Common return</text>
+<text x="650" y="55" text-anchor="middle">Positive output</text>
+
+</svg>
+
+<p class="note">
+C1 is in series with the AC input. D1 clamps the junction during the negative half-cycle and allows C1 to charge. During the positive half-cycle, the AC input and C1 voltage add together, causing D2 to charge C2.
+</p>
+</div>
+
+<div class="panel">
+<h2>Simulation Controls</h2>
+<div class="controls">
+
+<div class="control">
+<label>Input Peak Voltage: <span class="value" id="ampVal">10 V</span></label>
+<input id="amplitude" type="range" min="2" max="30" value="10">
+</div>
+
+<div class="control">
+<label>Frequency: <span class="value" id="freqVal">50 Hz</span></label>
+<input id="frequency" type="range" min="10" max="100" step="5" value="50">
+</div>
+
+<div class="control">
+<label>Capacitor C1: <span class="value" id="c1Val">100 µF</span></label>
+<input id="c1" type="range" min="10" max="1000" step="10" value="100">
+</div>
+
+<div class="control">
+<label>Capacitor C2: <span class="value" id="c2Val">100 µF</span></label>
+<input id="c2" type="range" min="10" max="1000" step="10" value="100">
+</div>
+
+<div class="control">
+<label>Diode Forward Drop: <span class="value" id="dropVal">0.7 V</span></label>
+<input id="drop" type="range" min="0.2" max="1.2" step="0.1" value="0.7">
+</div>
+
+</div>
+<div class="panel">
+<h2>Waveform Analysis</h2>
+<div class="graph-wrap">
+<canvas id="scope" width="1000" height="440"></canvas>
+</div>
+<p class="note">
+Yellow: AC input. Cyan: voltage at the D1/D2 junction. Green: voltage across C2. The output charges on positive peaks after C1 has charged on the negative half-cycle.
+</p>
+</div>
+
+<div class="panel">
+<h2>Calculation Table</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Parameter</th><th>Formula</th><th>Calculated Value</th></tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+</div>
+</div>
+</div>
+<br>
+<button onclick="updateSimulation()">Update Simulation</button>
+</div>
+
+<div class="panel">
+<h2>Output Readings</h2>
+<div class="metrics">
+<div class="metric"><small>Input Peak</small><strong id="inputPeak">--</strong></div>
+<div class="metric"><small>C1 Voltage</small><strong id="c1Voltage">--</strong></div>
+<div class="metric"><small>C2 Voltage</small><strong id="c2Voltage">--</strong></div>
+<div class="metric"><small>Ideal Output</small><strong id="idealOutput">--</strong></div>
+<div class="metric"><small>Practical Output</small><strong id="actualOutput">--</strong></div>
+<div class="metric"><small>C2 Stored Energy</small><strong id="energy">--</strong></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Diode and Capacitor Operation</h2>
+<div class="states">
+<div class="state">D1 &ndash; Negative half-cycle<strong id="d1State">Conducting</strong></div>
+<div class="state">D2 &ndash; Positive half-cycle<strong id="d2State">Conducting</strong></div>
+<div class="state">C1 &ndash; Series capacitor<strong id="c1State">Charging</strong></div>
+<div class="state">C2 &ndash; Output capacitor<strong id="c2State">Charging</strong></div>
+</div>
+<p class="note" id="working"></p>
+</div>
+
+
+
+<div class="panel">
+<h2>Working Principle</h2>
+<p class="note">
+<strong>Negative half-cycle:</strong> D1 becomes forward biased. The junction is clamped near the common return, and C1 charges to approximately Vm &minus; Vd.
+</p>
+<p class="note">
+<strong>Positive half-cycle:</strong> The input voltage adds to the voltage stored in C1. The junction rises towards 2Vm &minus; Vd. D2 becomes forward biased and charges C2 to approximately 2Vm &minus; 2Vd.
+</p>
+<p class="note">
+The output is measured across C2. This is a simplified no-load model. In a real circuit, the output may have ripple and will decrease under load.
+</p>
+</div>
+
+</div>
+
+<script>
+"use strict";
+
+const amplitude=document.getElementById("amplitude");
+const frequency=document.getElementById("frequency");
+const c1=document.getElementById("c1");
+const c2=document.getElementById("c2");
+const drop=document.getElementById("drop");
+
+function getSettings(){
+ const Vm=Number(amplitude.value);
+ const f=Number(frequency.value);
+ const C1=Number(c1.value);
+ const C2=Number(c2.value);
+ const Vd=Number(drop.value);
+
+ const vC1=Math.max(0,Vm-Vd);
+ const vOut=Math.max(0,2*Vm-2*Vd);
+ const storedEnergy=0.5*(C2/1000000)*vOut*vOut;
+
+ return {Vm,f,C1,C2,Vd,vC1,vOut,storedEnergy};
+}
+
+function updateLabels(s){
+ document.getElementById("ampVal").textContent=s.Vm+" V";
+ document.getElementById("freqVal").textContent=s.f+" Hz";
+ document.getElementById("c1Val").textContent=s.C1+" µF";
+ document.getElementById("c2Val").textContent=s.C2+" µF";
+ document.getElementById("dropVal").textContent=s.Vd.toFixed(1)+" V";
+ document.getElementById("inputLabel").textContent=s.Vm+" V peak";
+}
+
+function updateReadings(s){
+ document.getElementById("inputPeak").textContent=s.Vm.toFixed(2)+" V";
+ document.getElementById("c1Voltage").textContent=s.vC1.toFixed(2)+" V";
+ document.getElementById("c2Voltage").textContent=s.vOut.toFixed(2)+" V";
+ document.getElementById("idealOutput").textContent=(2*s.Vm).toFixed(2)+" V";
+ document.getElementById("actualOutput").textContent=s.vOut.toFixed(2)+" V";
+ document.getElementById("energy").textContent=(s.storedEnergy*1000).toFixed(3)+" mJ";
+
+ document.getElementById("d1State").textContent="ON during negative half-cycle";
+ document.getElementById("d2State").textContent="ON near positive peak";
+ document.getElementById("c1State").textContent="Charges to "+s.vC1.toFixed(2)+" V";
+ document.getElementById("c2State").textContent="Charges to "+s.vOut.toFixed(2)+" V";
+
+ document.getElementById("working").textContent=
+ "C1 stores approximately "+s.vC1.toFixed(2)+
+ " V. During the positive half-cycle, the input and stored capacitor voltage add together. "+
+ "D2 charges C2 towards "+s.vOut.toFixed(2)+" V.";
+}
+
+
+function drawGraph(s){
+ const canvas=document.getElementById("scope");
+ const ctx=canvas.getContext("2d");
+ const w=canvas.width,h=canvas.height;
+
+ const left=85,right=35,top=55,bottom=60;
+ const gw=w-left-right,gh=h-top-bottom;
+
+ const minV=-s.Vm*1.25;
+ const maxV=s.Vm*2.2;
+ const range=maxV-minV;
+
+ const X=t=>left+(t/4)*gw;
+ const Y=v=>top+(maxV-v)/range*gh;
+
+ ctx.clearRect(0,0,w,h);
+ ctx.fillStyle="#080f27";
+ ctx.fillRect(0,0,w,h);
+
+ // Grid
+ ctx.strokeStyle="#263453";
+ ctx.lineWidth=1;
+
+ for(let i=0;i<=8;i++){
+  const x=left+i*gw/8;
+  ctx.beginPath();
+  ctx.moveTo(x,top);
+  ctx.lineTo(x,top+gh);
+  ctx.stroke();
+ }
+
+ for(let i=0;i<=6;i++){
+  const v=minV+range*i/6;
+  ctx.beginPath();
+  ctx.moveTo(left,Y(v));
+  ctx.lineTo(left+gw,Y(v));
+  ctx.stroke();
+ }
+
+ // Zero reference
+ ctx.strokeStyle="#63718e";
+ ctx.lineWidth=1.5;
+ ctx.beginPath();
+ ctx.moveTo(left,Y(0));
+ ctx.lineTo(left+gw,Y(0));
+ ctx.stroke();
+
+ // AC input: starts at zero and rises
+ ctx.strokeStyle="#ffcc55";
+ ctx.lineWidth=2.5;
+ ctx.beginPath();
+
+ for(let i=0;i<=1200;i++){
+  const t=4*i/1200;
+  const vin=s.Vm*Math.sin(2*Math.PI*t);
+
+  if(i===0)ctx.moveTo(X(t),Y(vin));
+  else ctx.lineTo(X(t),Y(vin));
+ }
+ ctx.stroke();
+
+ 
+
+ // C2 output: progressive charging over successive cycles
+ ctx.strokeStyle="#b6ff4a";
+ ctx.lineWidth=3;
+ ctx.beginPath();
+
+ let previous=0;
+ ctx.moveTo(X(0),Y(0));
+
+ for(let n=0;n<4;n++){
+  const peak=0.25+n;
+  const nextLevel=s.vOut*(1-Math.exp(-(n+1)/0.9));
+  const rampEnd=peak+0.13;
+
+  // Hold previous output until the next positive peak
+  ctx.lineTo(X(peak),Y(previous));
+
+  // Gradual capacitor charging
+  for(let j=1;j<=50;j++){
+   const u=j/50;
+   const eased=1-Math.pow(1-u,3);
+   const value=previous+(nextLevel-previous)*eased;
+
+   ctx.lineTo(
+    X(peak+(rampEnd-peak)*u),
+    Y(value)
+   );
+  }
+
+  previous=nextLevel;
+ }
+
+ ctx.lineTo(X(4),Y(previous));
+ ctx.stroke();
+
+ // Charging markers
+ ctx.fillStyle="#b6ff4a";
+
+ for(let n=0;n<4;n++){
+  const level=s.vOut*(1-Math.exp(-(n+1)/0.9));
+  const t=0.25+n+0.13;
+
+  ctx.beginPath();
+  ctx.arc(X(t),Y(level),4,0,Math.PI*2);
+  ctx.fill();
+ }
+
+ // Voltage axis
+ ctx.font="12px Arial";
+ ctx.fillStyle="#aab5d0";
+ ctx.textAlign="right";
+
+ for(let i=0;i<=6;i++){
+  const v=minV+range*i/6;
+  ctx.fillText(v.toFixed(1)+" V",left-10,Y(v)+4);
+ }
+
+ // Time axis
+ ctx.textAlign="center";
+
+ for(let i=0;i<=4;i++){
+  ctx.fillText(i+" cycles",X(i),top+gh+22);
+ }
+
+ // Legend
+ ctx.textAlign="left";
+ ctx.font="13px Arial";
+
+ ctx.fillStyle="#ffcc55";
+ ctx.fillText("━ AC input",left+5,23);
+
+
+
+ ctx.fillStyle="#b6ff4a";
+ ctx.fillText("━ C2 output",left+305,23);
+
+ ctx.fillStyle="#f3f6ff";
+ ctx.textAlign="center";
+ ctx.fillText("Time (cycles)",left+gw/2,h-8);
+
+ ctx.fillStyle="#b6ff4a";
+ ctx.textAlign="right";
+ ctx.fillText(
+  "Final Vout ≈ "+s.vOut.toFixed(2)+" V",
+  left+gw-5,
+  Y(previous)-10
+ );
+}
+
+
+function updateTable(s){
+ const q1=s.C1/1000000*s.vC1;
+ const q2=s.C2/1000000*s.vOut;
+
+ const rows=[
+  ["Input peak voltage","Vm",s.Vm,"V"],
+  ["C1 charging voltage","Vm &minus; Vd",s.vC1,"V"],
+  ["D2 charging peak","2Vm &minus; Vd",2*s.Vm-s.Vd,"V"],
+  ["C2 output voltage","2Vm &minus; 2Vd",s.vOut,"V"],
+  ["C1 stored charge","C1 &times; VC1",q1*1000000," µC"],
+  ["C2 stored charge","C2 &times; Vout",q2*1000000," µC"],
+  ["C2 stored energy"," ½ &times; C2 &times; Vout&sup2;",s.storedEnergy*1000,"mJ"]
+ ];
+
+ const tbody=document.getElementById("tableBody");
+ tbody.innerHTML="";
+
+ rows.forEach(r=>{
+  const tr=document.createElement("tr");
+  [r[0],r[1],r[2].toFixed(2)+" "+r[3]].forEach(v=>{
+   const td=document.createElement("td");
+   td.textContent=v;
+   tr.appendChild(td);
+  });
+  tbody.appendChild(tr);
+ });
+}
+
+function updateSimulation(){
+ const s=getSettings();
+ updateLabels(s);
+ updateReadings(s);
+ drawGraph(s);
+ updateTable(s);
+}
+
+[amplitude,frequency,c1,c2,drop].forEach(el=>{
+ el.addEventListener("input",updateSimulation);
+});
+
+updateSimulation();
+</script>
+</body>
+</html>
+
+
+
