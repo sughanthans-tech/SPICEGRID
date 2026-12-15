@@ -1,8 +1,10 @@
 # ⚡ SPICEGRID — Virtual Electronics Laboratory
 
-An interactive, browser-based electronics lab for exploring **analog** and **digital** circuits, plus an **ESP32 smart traffic junction** mini project. Built for a college hackathon with plain HTML, CSS and JavaScript — no installs, no build step, no backend.
+An interactive, browser-based electronics lab for exploring **analog** and **digital** circuits, plus an **ESP32 smart traffic junction** mini project. Built with plain HTML, CSS and JavaScript: no installs, no build step, no backend.
 
 Change component values, flip switches, watch waveforms and read live calculations to see how each circuit behaves.
+
+**Live site:** https://sughanthans-tech.github.io/SPICEGRID/
 
 ## Contents
 
@@ -11,6 +13,7 @@ Change component values, flip switches, watch waveforms and read live calculatio
 - [Digital Laboratory](#digital-laboratory)
 - [Mini Project: Smart Junction](#mini-project-smart-junction)
 - [Getting started](#getting-started)
+- [Hosting and custom domain](#hosting-and-custom-domain)
 - [Project structure](#project-structure)
 - [Tech stack](#tech-stack)
 - [Limitations](#limitations)
@@ -28,11 +31,11 @@ Change component values, flip switches, watch waveforms and read live calculatio
 
 Across the labs you can:
 
-- **Interact with circuits** — adjust values and toggle inputs to see the circuit respond
-- **See live calculations** — voltage, current, resistance and related quantities update as you change inputs
-- **Analyse waveforms** — compare input and output waveforms for the diode and wave-shaping circuits
-- **Verify logic** — check digital circuits against truth tables
-- **Learn the theory** — working principles and formulae are shown alongside the experiments
+- **Interact with circuits**: adjust values and toggle inputs to see the circuit respond
+- **See live calculations**: voltage, current, resistance and related quantities update as you change inputs
+- **Analyse waveforms**: compare input and output waveforms for the diode and wave-shaping circuits
+- **Verify logic**: check digital circuits against truth tables
+- **Learn the theory**: working principles and formulae are shown alongside the experiments
 
 ## Analog Laboratory
 
@@ -120,9 +123,9 @@ git clone https://github.com/sughanthans-tech/SPICEGRID.git
 cd SPICEGRID
 ```
 
-**Option 1 — open directly:** double-click `index.html`, or open it in any modern browser.
+**Option 1: open directly.** Double-click `index.html`, or open it in any modern browser.
 
-**Option 2 — local server** (recommended):
+**Option 2: local server (recommended).**
 
 ```bash
 # Python 3
@@ -132,9 +135,27 @@ python -m http.server 8000
 
 The VS Code **Live Server** extension also works.
 
-**Option 3 — host it:** push the repo to GitHub and enable GitHub Pages (Settings → Pages → deploy from the `main` branch, root folder).
-
 Keep the folder structure unchanged so the relative links between pages keep working. The pages load the Inter and Orbitron fonts from Google Fonts, so an internet connection is needed for the intended typography; without it the browser falls back to default fonts.
+
+## Hosting and custom domain
+
+The site is hosted with **GitHub Pages**, deployed straight from the `main` branch.
+
+1. In the repository, go to **Settings → Pages**.
+2. Under **Build and deployment**, set **Source** to **Deploy from a branch**, then choose `main` and `/ (root)`.
+3. Save. After a minute or two the site is live at `https://sughanthans-tech.github.io/SPICEGRID/`. Every merge to `main` updates it automatically.
+
+**Custom domain (optional).** Enter the domain under **Settings → Pages → Custom domain**, then add these records at your domain registrar:
+
+| Type | Name | Value |
+|---|---|---|
+| A | `@` | `185.199.108.153` |
+| A | `@` | `185.199.109.153` |
+| A | `@` | `185.199.110.153` |
+| A | `@` | `185.199.111.153` |
+| CNAME | `www` | `sughanthans-tech.github.io` |
+
+Once GitHub's DNS check passes, tick **Enforce HTTPS**. DNS changes can take from a few minutes up to a day to take effect. These addresses are the ones GitHub publishes in its custom domain documentation; check that page if the DNS check fails.
 
 ## Project structure
 
@@ -142,6 +163,9 @@ Keep the folder structure unchanged so the relative links between pages keep wor
 SPICEGRID/
 ├── index.html                 # Landing page
 ├── simulation.html            # Analog / Digital lab chooser
+├── favicon.svg                # Site icon (modern browsers)
+├── favicon.ico                # Site icon (fallback)
+├── apple-touch-icon.png       # Icon for iOS home screens
 ├── css/
 │   └── style.css              # Shared styles
 ├── js/                        # Standalone scripts (the pages currently embed their own JavaScript)
@@ -169,13 +193,14 @@ SPICEGRID/
 - **Vanilla JavaScript** for simulation logic and calculations
 - **HTML Canvas** for waveform plots and the traffic junction animation
 - **Arduino C++** (ESP32) for the mini project firmware
+- **GitHub Pages** for hosting
 
 No frameworks, bundlers or package managers are used.
 
 ## Limitations
 
 - The simulators are **educational models**. Diodes, transistors and sensors are simplified, so results illustrate concepts rather than replace SPICE-level simulation or bench measurements.
-- Pages are designed for laptop and desktop screens.
+- Pages are designed for laptop and desktop screens. Some simulator pages, such as the Series Clipper and the Smart Junction simulator, overflow horizontally on phones.
 - The Smart Junction hardware design has not been verified as a physical build.
 
 ## Author
