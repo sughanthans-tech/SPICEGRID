@@ -393,10 +393,10 @@ function update(){
   $("polarity").value = polarity;
 
   $("topTerminalLabel").textContent =
-    polarity === "normal" ? "+5 V" : "&minus; Negative";
+    polarity === "normal" ? "+5 V" : "− Negative";
 
   $("bottomTerminalLabel").textContent =
-    polarity === "normal" ? "&minus; Negative" : "+5 V";
+    polarity === "normal" ? "− Negative" : "+5 V";
 
   $("LED1").classList.toggle("on",led1On);
   $("LED2").classList.toggle("on",led2On);
